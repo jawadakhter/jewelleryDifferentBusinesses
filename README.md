@@ -9,6 +9,8 @@ The frontend and backend are two separate projects:
 | [`backend/`](backend) | Laravel 12 (PHP 8.2+), Sanctum token auth, SQLite | http://localhost:8000 |
 | [`frontend/`](frontend) | React 19 + Vite, HeroUI v3, Tailwind CSS 4, TanStack Query, framer-motion, Poppins font | http://localhost:5173 |
 
+Live: https://businessportal.178-104-185-121.sslip.io (same server as the Saad Jewellery software). To release a new version, run `bash deploy/deploy.sh` from Git Bash; see [Putting it on a server](#putting-it-on-a-server).
+
 ## What works now
 
 **Login**
@@ -88,6 +90,8 @@ npm run dev                    # http://localhost:5173
 
 The demo user comes from `backend/database/seeders/DatabaseSeeder.php`. Change it before you use this anywhere real.
 
+The live site does not use this password. The deploy script made its admin login (`admin@example.com`) with a random password, kept on the server in `/root/.businessportal-admin-pass`.
+
 ## Photos
 
 - Photos are saved inside the project in `backend/storage/app/private/people/`. Git ignores this folder, so back it up together with `backend/database/database.sqlite`.
@@ -139,6 +143,18 @@ npm run build
 
 ## Putting it on a server
 
+### The live server
+
+`bash deploy/deploy.sh` (from Git Bash, in the project folder) builds the frontend, uploads both parts and releases them on the server that also runs the Saad Jewellery software. It needs the SSH key `~/.ssh/pakros_deploy`.
+
+- On the server: the code is in `/var/www/businessportal`, the data in the MySQL database `business_portal`, uploaded photos in `/var/www/businessportal/backend/storage/app/private`, and the nginx site in `/etc/nginx/sites-available/businessportal` (the script writes this file; change it in the script).
+- Every release first saves a copy of the database in `/root/backups/businessportal/`. Uploaded photos are never touched by a release.
+- The script only touches its own folder, database, nginx file and certificate: the other sites on the server are left alone. If nginx rejects the new site file, the old one is put back.
+- The frontend build reads `frontend/.env.production`: the API is on the same address as the app (nginx sends `/api` and `/storage` to Laravel).
+- The address is an sslip.io name, which reaches the server without any DNS setup. For a real one (say `portal.techfusion.pk`), add a DNS A record for it pointing at `178.104.185.121`, then run `DOMAIN=portal.techfusion.pk bash deploy/deploy.sh`. The script gets the SSL certificate and moves the site to that name.
+
+### Any other server
+
 ```bash
 cd backend
 composer install --no-dev --optimize-autoloader
@@ -147,7 +163,7 @@ php artisan optimize           # caches config, routes, views and events; run ag
 
 cd ../frontend
 npm ci
-npm run build                  # set VITE_API_URL in .env first; then upload dist/
+npm run build                  # VITE_API_URL comes from .env.production ("/": API on the same address); then upload dist/
 ```
 
 - In `backend/.env`, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, and `FRONTEND_URL` (the address of the frontend).

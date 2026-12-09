@@ -1,6 +1,6 @@
 # Frontend (React + Vite)
 
-React 19 app for the portal. It talks to the Laravel API at `VITE_API_URL` (see `.env.example`).
+React 19 app for the portal. It talks to the Laravel API at `VITE_API_URL` (see `.env.example`). `npm run build` uses `.env.production` instead, where `VITE_API_URL=/` means the API is on the same address as the app (as on the live server).
 
 - **HeroUI v3**: components (buttons, forms, dialogs, tabs, toasts).
 - **Tailwind CSS 4**: layout and the colour theme.
@@ -39,7 +39,7 @@ npm run lint
   - `properties/`: list, add/edit form, detail page, and the partner and payment dialogs.
   - `people/`: list, add/edit form with photos, detail page.
 - `src/index.css`: Tailwind, the HeroUI styles the app uses, the colour theme, and the Poppins font setting. Only the HeroUI components in use are imported; when you use a new one, add its stylesheet to the list there. The status colours (paid, partly paid, not paid) are darker than HeroUI's so text in them stays readable (at least 4.5:1 contrast).
-- `vite.config.js`: puts React and the router in their own cached file, preloads the Poppins files the first screen needs, and adds a `preconnect` to the API server.
+- `vite.config.js`: puts React and the router in their own cached file, preloads the Poppins files the first screen needs, and adds a `preconnect` to the API server when it is on another address.
 
 Cards that show amounts use Tailwind container queries (`@container`). When a card is narrow, each amount goes on its own line instead of being cut off.
 
