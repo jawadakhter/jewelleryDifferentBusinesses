@@ -26,7 +26,8 @@ npm run lint
 - `src/lib/constants.js`: property types and payment status labels.
 - `src/auth/`: `AuthProvider` (login, logout, loads the user on refresh) and the `useAuth()` hook.
 - `src/components/`
-  - `AppLayout.jsx`: header with navigation, a bottom navigation bar on phones, and the toast messages. It is loaded on demand, so the login screen does not download it.
+  - `AppLayout.jsx`: the sidebar (brand, page links, account menu), the toast messages, and the page area. From 1024px (`lg`) the sidebar stays on screen; narrower screens get a top bar whose menu button slides the same sidebar in (HeroUI `Drawer`). It is loaded on demand, so the login screen does not download it.
+    The page area is a CSS container named `page`. In signed-in pages use `page-md:` and `page-lg:` (defined in `index.css`) instead of `md:` and `lg:`, so layouts follow the width left beside the sidebar, not the screen width.
   - `RouteGuards.jsx`: pages only for logged-in users, or only for guests.
   - `ui.jsx`: small shared pieces (page header, stats, status chip, avatar, empty, loading and error states). Use its `CardTitle` instead of `Card.Title`: it is an `<h2>`, the right level under a page's `<h1>`.
   - `MoneyField.jsx`: amount input with commas and a "15 lakh" hint.

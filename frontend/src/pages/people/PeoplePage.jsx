@@ -76,7 +76,7 @@ export default function PeoplePage() {
       {shown.length === 0 ? (
         <EmptyState icon={SearchX} title="No one found" description="Try another name, phone number or CNIC." />
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 page-lg:grid-cols-3">
           <AnimatePresence initial={false}>
             {shown.map((person, index) => (
               <motion.div

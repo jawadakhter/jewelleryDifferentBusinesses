@@ -29,6 +29,7 @@
 @import '@heroui/styles/components/card.css' layer(components);
 @import '@heroui/styles/components/avatar.css' layer(components);
 @import '@heroui/styles/components/alert-dialog.css' layer(components);
+@import '@heroui/styles/components/drawer.css' layer(components);
 @import '@heroui/styles/components/modal.css' layer(components);
 @import '@heroui/styles/components/scroll-shadow.css' layer(components);
 @import '@heroui/styles/themes/default' layer(theme);
@@ -69,6 +70,23 @@
   --color-espresso: #241c15;
   --color-gold: #b08d57;
   --color-gold-light: #d9b77e;
+}
+
+/* Signed-in pages sit beside the sidebar on wide screens, so they choose their layout by the
+   width they get, not by the screen width. Use page-md: and page-lg: where you would use md:
+   and lg: on those pages. 44rem and 60rem (704px, 960px) are what a page got on md and lg
+   screens before there was a sidebar, scrollbar included. The page area is the "page"
+   container in AppLayout. */
+@custom-variant page-md {
+  @container page (width >= 44rem) {
+    @slot;
+  }
+}
+
+@custom-variant page-lg {
+  @container page (width >= 60rem) {
+    @slot;
+  }
 }
 
 html {

@@ -114,7 +114,7 @@ export function LoadingState({ label = 'Loading…' }) {
 
 export function ErrorState({ error, onRetry }) {
   return (
-    <Alert status="danger" className="my-6">
+    <Alert status="danger" role="alert" className="my-6">
       <Alert.Indicator />
       <Alert.Content>
         <Alert.Title>{error?.status === 404 ? 'Not found' : 'Could not load this page'}</Alert.Title>

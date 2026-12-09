@@ -56,7 +56,7 @@ export default function Login() {
           </div>
 
           {error && (
-            <Alert status="danger" className="mb-5">
+            <Alert status="danger" role="alert" className="mb-5">
               <Alert.Indicator />
               <Alert.Content>
                 <Alert.Description>{error}</Alert.Description>

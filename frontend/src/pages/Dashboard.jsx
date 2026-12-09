@@ -58,7 +58,7 @@ export default function Dashboard() {
     <>
       {header}
 
-      <motion.div variants={list} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <motion.div variants={list} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 sm:gap-4 page-lg:grid-cols-4">
         {PROPERTY_TYPES.map(({ key, plural, icon: Icon }) => (
           <motion.div key={key} variants={item}>
             <Link to={`/properties?type=${key}`} className="group block h-full rounded-3xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none">
@@ -132,7 +132,7 @@ export default function Dashboard() {
         </Card>
       </motion.div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 page-lg:grid-cols-2">
         <motion.div variants={item} initial="hidden" animate="show">
           <Card className="h-full">
             <Card.Header>

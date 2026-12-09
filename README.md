@@ -23,7 +23,8 @@ The frontend and backend are two separate projects:
 - **Payments**: record every payment a partner makes (amount, date, note). Each partner shows what they paid and what is left, plus a status: *Paid*, *Partly paid* or *Not paid*.
 - **People**: name, phone, photo, CNIC number, and photos of the CNIC front and back. Only the name is required.
 - **Dashboard**: how many plots, houses and shops there are, the money collected and still due, who still has to pay the most, and the latest payments.
-- Works on phones: a bottom navigation bar, and dialogs that open as sheets from the bottom. Checked on screens from 320px phones to 1920px monitors. Nothing scrolls sideways, and amounts are never cut off: on narrow cards each amount gets its own line.
+- A sidebar with the brand, the page links and the account menu. On screens narrower than 1024px it slides in from a menu button in the top bar.
+- Works on phones: the slide-in menu, and dialogs that open as sheets from the bottom. Checked on screens from 320px phones to 1920px monitors. Nothing scrolls sideways, and amounts are never cut off: on narrow cards each amount gets its own line.
 
 ### Speed
 

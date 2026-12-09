@@ -362,10 +362,10 @@ function PartnerRow({ partner, totalPrice, onAddPayment, onChangeShare, onOpenPr
 
   return (
     <Card>
-      <Card.Content className="gap-4 lg:flex-row lg:items-center lg:gap-6">
+      <Card.Content className="gap-4 page-lg:flex-row page-lg:items-center page-lg:gap-6">
         {/* The status sits next to the name at every size, so the amounts get the same
             width in every row (a wider chip would otherwise change their layout). */}
-        <div className="flex min-w-0 items-center gap-3 lg:w-72 lg:shrink-0">
+        <div className="flex min-w-0 items-center gap-3 page-lg:w-72 page-lg:shrink-0">
           <PersonAvatar person={partner.person} />
           <div className="min-w-0 flex-1">
             <button type="button" onClick={onOpenProfile} className="block max-w-full truncate text-left font-medium hover:text-accent hover:underline">
@@ -418,8 +418,8 @@ function PartnerRow({ partner, totalPrice, onAddPayment, onChangeShare, onOpenPr
           </div>
         </div>
 
-        <div className="flex items-center gap-2 lg:shrink-0">
-          <Button size="sm" onPress={onAddPayment} className="flex-1 lg:flex-none">
+        <div className="flex items-center gap-2 page-lg:shrink-0">
+          <Button size="sm" onPress={onAddPayment} className="flex-1 page-lg:flex-none">
             <HandCoins className="size-4" aria-hidden="true" />
             Add payment
           </Button>

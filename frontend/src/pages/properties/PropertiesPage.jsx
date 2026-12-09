@@ -78,7 +78,7 @@ export default function PropertiesPage() {
         onSelectionChange={(key) => setSearchParams(key === 'all' ? {} : { type: key }, { replace: true })}
         className="gap-0"
       >
-        <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="mb-5 flex flex-col gap-3 page-md:flex-row page-md:items-center page-md:justify-between">
           <Tabs.ListContainer className="overflow-x-auto">
             <Tabs.List aria-label="Property type">
               {[{ key: 'all', plural: 'All' }, ...PROPERTY_TYPES].map(({ key, plural }) => (
@@ -91,7 +91,7 @@ export default function PropertiesPage() {
             </Tabs.List>
           </Tabs.ListContainer>
 
-          <SearchField aria-label="Search properties" value={search} onChange={setSearch} className="md:w-72">
+          <SearchField aria-label="Search properties" value={search} onChange={setSearch} className="page-md:w-72">
             <SearchField.Group>
               <SearchField.SearchIcon />
               <SearchField.Input placeholder="Search by name or location" />
@@ -106,7 +106,7 @@ export default function PropertiesPage() {
           {shown.length === 0 ? (
             <EmptyState icon={SearchX} title="Nothing found" description="Try another type or search word." />
           ) : (
-            <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 page-lg:grid-cols-3">
               <AnimatePresence initial={false}>
                 {shown.map((property, index) => (
                   <motion.div

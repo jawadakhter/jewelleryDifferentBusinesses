@@ -54,10 +54,10 @@ export default function PersonDetailPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="grid grid-cols-1 gap-4 page-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         {/* Contact details */}
         <Card>
-          <Card.Content className="items-center gap-4 text-center sm:flex-row sm:text-left lg:flex-col lg:text-center">
+          <Card.Content className="items-center gap-4 text-center sm:flex-row sm:text-left page-lg:flex-col page-lg:text-center">
             {person.photo_url ? (
               <button
                 type="button"
@@ -71,7 +71,7 @@ export default function PersonDetailPage() {
               <PersonAvatar person={person} className="size-24 shrink-0 text-2xl" />
             )}
             <dl className="w-full space-y-3 text-sm">
-              <div className="flex items-center justify-center gap-2 sm:justify-start lg:justify-center">
+              <div className="flex items-center justify-center gap-2 sm:justify-start page-lg:justify-center">
                 <dt className="sr-only">Phone</dt>
                 <Phone className="size-4 text-muted" aria-hidden="true" />
                 <dd>
@@ -84,12 +84,12 @@ export default function PersonDetailPage() {
                   )}
                 </dd>
               </div>
-              <div className="flex items-center justify-center gap-2 sm:justify-start lg:justify-center">
+              <div className="flex items-center justify-center gap-2 sm:justify-start page-lg:justify-center">
                 <dt className="sr-only">CNIC</dt>
                 <IdCard className="size-4 text-muted" aria-hidden="true" />
                 <dd className={person.cnic ? 'font-medium tabular-nums' : 'text-muted'}>{person.cnic || 'No CNIC added'}</dd>
               </div>
-              <div className="flex items-center justify-center gap-2 sm:justify-start lg:justify-center">
+              <div className="flex items-center justify-center gap-2 sm:justify-start page-lg:justify-center">
                 <dt className="sr-only">Added on</dt>
                 <CalendarDays className="size-4 text-muted" aria-hidden="true" />
                 <dd className="text-muted">Added {formatDate(person.created_at)}</dd>
@@ -186,8 +186,8 @@ export default function PersonDetailPage() {
                     className="group block rounded-3xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                   >
                     <Card className="transition-shadow group-hover:shadow-md">
-                      <Card.Content className="gap-4 lg:flex-row lg:items-center">
-                        <div className="flex min-w-0 items-center gap-3 lg:w-72 lg:shrink-0">
+                      <Card.Content className="gap-4 page-lg:flex-row page-lg:items-center">
+                        <div className="flex min-w-0 items-center gap-3 page-lg:w-72 page-lg:shrink-0">
                           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
                             <type.icon className="size-5" aria-hidden="true" />
                           </span>
@@ -224,7 +224,7 @@ export default function PersonDetailPage() {
                             </ProgressBar>
                           </div>
                         </div>
-                        <ChevronRight className="hidden size-4 shrink-0 text-muted lg:block" aria-hidden="true" />
+                        <ChevronRight className="hidden size-4 shrink-0 text-muted page-lg:block" aria-hidden="true" />
                       </Card.Content>
                     </Card>
                   </Link>
