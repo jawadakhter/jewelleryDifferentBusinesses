@@ -27,7 +27,10 @@ return [
 
     'exposed_headers' => [],
 
-    'max_age' => 0,
+    // Every API call carries a login token, so the browser first asks "may I?" with an
+    // extra OPTIONS request. Remembering the answer for 2 hours (the most Chrome allows)
+    // saves that extra trip to the server on later calls.
+    'max_age' => 7200,
 
     'supports_credentials' => false,
 

@@ -3,7 +3,7 @@ import { Save } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import ImagePicker from '../../components/ImagePicker'
-import { ErrorState, LinkButton, LoadingState, PageHeader, PendingButton } from '../../components/ui'
+import { CardTitle, ErrorState, LinkButton, LoadingState, PageHeader, PendingButton } from '../../components/ui'
 import { api } from '../../lib/api'
 import { formatCnic } from '../../lib/format'
 import { shrinkImage } from '../../lib/image'
@@ -95,7 +95,7 @@ function PersonForm({ person }) {
       <Form onSubmit={handleSubmit} validationErrors={errors} className="flex flex-col gap-4">
         <Card>
           <Card.Header>
-            <Card.Title className="text-base font-semibold">Details</Card.Title>
+            <CardTitle className="text-base font-semibold">Details</CardTitle>
           </Card.Header>
           <Card.Content className="gap-5">
             <TextField name="name" value={name} onChange={setName} isRequired autoFocus={!isEdit}>
@@ -123,7 +123,7 @@ function PersonForm({ person }) {
 
         <Card>
           <Card.Header>
-            <Card.Title className="text-base font-semibold">Photos</Card.Title>
+            <CardTitle className="text-base font-semibold">Photos</CardTitle>
             <Card.Description>All optional. Big phone photos are made smaller before upload.</Card.Description>
           </Card.Header>
           <Card.Content>

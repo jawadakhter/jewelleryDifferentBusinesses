@@ -26,19 +26,19 @@ npm run lint
 - `src/lib/constants.js`: property types and payment status labels.
 - `src/auth/`: `AuthProvider` (login, logout, loads the user on refresh) and the `useAuth()` hook.
 - `src/components/`
-  - `AppLayout.jsx`: header with navigation, and a bottom navigation bar on phones.
+  - `AppLayout.jsx`: header with navigation, a bottom navigation bar on phones, and the toast messages. It is loaded on demand, so the login screen does not download it.
   - `RouteGuards.jsx`: pages only for logged-in users, or only for guests.
-  - `ui.jsx`: small shared pieces (page header, stats, status chip, avatar, empty, loading and error states).
+  - `ui.jsx`: small shared pieces (page header, stats, status chip, avatar, empty, loading and error states). Use its `CardTitle` instead of `Card.Title`: it is an `<h2>`, the right level under a page's `<h1>`.
   - `MoneyField.jsx`: amount input with commas and a "15 lakh" hint.
   - `ImagePicker.jsx`: photo picker with preview.
   - `ConfirmDialog.jsx`: confirmation dialog.
 - `src/pages/`
-  - `index.js`: every page is loaded on demand (`React.lazy`), and `preloadPages()` downloads the rest when the browser is idle.
+  - `index.js`: every page (and `AppLayout`) is loaded on demand (`React.lazy`), and `preloadPages()` downloads the rest when the browser is idle.
   - `Login.jsx` and `Dashboard.jsx`.
   - `properties/`: list, add/edit form, detail page, and the partner and payment dialogs.
   - `people/`: list, add/edit form with photos, detail page.
-- `src/index.css`: Tailwind and HeroUI styles, the colour theme, and the Poppins font setting.
-- `vite.config.js`: puts React and the router in their own cached file, and preloads the Poppins files the first screen needs.
+- `src/index.css`: Tailwind, the HeroUI styles the app uses, the colour theme, and the Poppins font setting. Only the HeroUI components in use are imported; when you use a new one, add its stylesheet to the list there. The status colours (paid, partly paid, not paid) are darker than HeroUI's so text in them stays readable (at least 4.5:1 contrast).
+- `vite.config.js`: puts React and the router in their own cached file, preloads the Poppins files the first screen needs, and adds a `preconnect` to the API server.
 
 Cards that show amounts use Tailwind container queries (`@container`). When a card is narrow, each amount goes on its own line instead of being cut off.
 

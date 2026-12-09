@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { ChevronRight, Plus, ReceiptText, Users, Wallet } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/context'
-import { EmptyState, ErrorState, LinkButton, LoadingState, PageHeader, PersonAvatar, Stat, StatusChip } from '../components/ui'
+import { CardTitle, EmptyState, ErrorState, LinkButton, LoadingState, PageHeader, PersonAvatar, Stat, StatusChip } from '../components/ui'
 import { PROPERTY_TYPES } from '../lib/constants'
 import { formatDate, formatInWords, formatMoney, percentOf } from '../lib/format'
 import { useDashboard } from '../lib/queries'
@@ -105,7 +105,7 @@ export default function Dashboard() {
       <motion.div variants={item} initial="hidden" animate="show" className="mt-4">
         <Card>
           <Card.Header>
-            <Card.Title className="text-base font-semibold">Money</Card.Title>
+            <CardTitle className="text-base font-semibold">Money</CardTitle>
             <Card.Description>All properties together.</Card.Description>
           </Card.Header>
           <Card.Content className="gap-5">
@@ -136,7 +136,7 @@ export default function Dashboard() {
         <motion.div variants={item} initial="hidden" animate="show">
           <Card className="h-full">
             <Card.Header>
-              <Card.Title className="text-base font-semibold">Still has to pay</Card.Title>
+              <CardTitle className="text-base font-semibold">Still has to pay</CardTitle>
               <Card.Description>Partners with the most money left to pay.</Card.Description>
             </Card.Header>
             <Card.Content>
@@ -168,7 +168,7 @@ export default function Dashboard() {
         <motion.div variants={item} initial="hidden" animate="show">
           <Card className="h-full">
             <Card.Header>
-              <Card.Title className="text-base font-semibold">Latest payments</Card.Title>
+              <CardTitle className="text-base font-semibold">Latest payments</CardTitle>
               <Card.Description>The last money that came in.</Card.Description>
             </Card.Header>
             <Card.Content>

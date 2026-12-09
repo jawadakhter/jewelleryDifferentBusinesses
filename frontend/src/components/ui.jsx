@@ -1,5 +1,5 @@
 // Small building blocks shared by all pages.
-import { Alert, Avatar, Button, Chip, Spinner, buttonVariants } from '@heroui/react'
+import { Alert, Avatar, Button, Card, Chip, Spinner, buttonVariants } from '@heroui/react'
 import { ArrowLeft, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -44,6 +44,17 @@ export function PageHeader({ title, description, back, actions }) {
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
   )
+}
+
+const renderH2 = (props) => <h2 {...props} />
+
+/**
+ * Card.Title as an <h2>. HeroUI makes it an <h3>, but in this app a card title sits
+ * right under the page's <h1>; screen reader users move through a page by heading
+ * level, and a skipped level looks like a missing section.
+ */
+export function CardTitle(props) {
+  return <Card.Title render={renderH2} {...props} />
 }
 
 export function PersonAvatar({ person, size = 'md', className }) {

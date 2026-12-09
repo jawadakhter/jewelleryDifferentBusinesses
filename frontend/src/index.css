@@ -1,5 +1,39 @@
 @import 'tailwindcss';
-@import '@heroui/styles';
+
+/* HeroUI, but only the parts this app uses. '@heroui/styles' on its own brings the CSS of
+   all ~85 components (date pickers, colour pickers, tables...): 500 KB that every visit
+   had to download before showing anything. Using a new HeroUI component? Add its file
+   below, from node_modules/@heroui/styles/dist/components, keeping this order. */
+@import '@heroui/styles/base' layer(base);
+@import '@heroui/styles/base/scrollbar.css' layer(base);
+@import '@heroui/styles/components/close-button.css' layer(components);
+@import '@heroui/styles/components/description.css' layer(components);
+@import '@heroui/styles/components/field-error.css' layer(components);
+@import '@heroui/styles/components/label.css' layer(components);
+@import '@heroui/styles/components/tabs.css' layer(components);
+@import '@heroui/styles/components/button.css' layer(components);
+@import '@heroui/styles/components/dropdown.css' layer(components);
+@import '@heroui/styles/components/menu-item.css' layer(components);
+@import '@heroui/styles/components/chip.css' layer(components);
+@import '@heroui/styles/components/alert.css' layer(components);
+@import '@heroui/styles/components/progress-bar.css' layer(components);
+@import '@heroui/styles/components/spinner.css' layer(components);
+@import '@heroui/styles/components/toast.css' layer(components);
+@import '@heroui/styles/components/input.css' layer(components);
+@import '@heroui/styles/components/input-group.css' layer(components);
+@import '@heroui/styles/components/radio-group.css' layer(components);
+@import '@heroui/styles/components/radio.css' layer(components);
+@import '@heroui/styles/components/textfield.css' layer(components);
+@import '@heroui/styles/components/search-field.css' layer(components);
+@import '@heroui/styles/components/textarea.css' layer(components);
+@import '@heroui/styles/components/card.css' layer(components);
+@import '@heroui/styles/components/avatar.css' layer(components);
+@import '@heroui/styles/components/alert-dialog.css' layer(components);
+@import '@heroui/styles/components/modal.css' layer(components);
+@import '@heroui/styles/components/scroll-shadow.css' layer(components);
+@import '@heroui/styles/themes/default' layer(theme);
+@import '@heroui/styles/utilities';
+@import '@heroui/styles/variants';
 
 /* Brand theme: warm ivory background with a bronze-gold accent. */
 :root {
@@ -16,6 +50,18 @@
   --accent-foreground: #ffffff;
   --focus: #b08d57;
   --link: #8a6a3a;
+
+  /* Status colours. HeroUI's bright green and amber read at about 2:1 on white,
+     too faint for money amounts on a phone in daylight. These darker shades read
+     at 5:1 or better on white and on the ivory background (WCAG AA needs 4.5:1). */
+  --success: oklch(0.505 0.13 150.81);
+  --success-foreground: #ffffff;
+  --success-soft-foreground: color-mix(in oklab, var(--success) 85%, var(--foreground) 15%);
+  --warning: oklch(0.53 0.14 60);
+  --warning-foreground: #ffffff;
+  --warning-soft-foreground: color-mix(in oklab, var(--warning) 85%, var(--foreground) 15%);
+  --danger: oklch(0.543 0.19 25);
+  --danger-soft-foreground: color-mix(in oklab, var(--danger) 85%, var(--foreground) 15%);
 }
 
 @theme {
@@ -45,4 +91,26 @@ body {
 
 @utility appear-late {
   animation: appear 0.2s ease-out 0.3s both;
+}
+
+/* Fade up into place. Plain CSS, so the login screen does not wait for the animation library.
+   It starts at 40% opacity, not 0: browsers do not count fully transparent text as shown,
+   so a fade from 0 hides the page from speed measurements (first contentful paint). */
+@keyframes rise {
+  from {
+    opacity: 0.4;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@utility rise-in {
+  animation: rise 0.4s ease-out both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }

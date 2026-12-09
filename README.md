@@ -27,8 +27,11 @@ The frontend and backend are two separate projects:
 
 ### Speed
 
-- Each page is its own file that downloads when it is first opened. The other pages download in the background once the app is idle, so moving between them is instant.
+- Each page is its own file that downloads when it is first opened. Once you are signed in, the other pages download in the background while the app is idle, so moving between them is instant.
+- The login screen loads only the login form. The header, menus and page animations of the signed-in pages are a separate file. It downloads, with the dashboard, as soon as you start typing your login, or right away when a login is already saved.
+- Only the HeroUI styles the app uses are included (the list is in `frontend/src/index.css`), so the stylesheet is half the size.
 - React and the router are in a separate file that the browser keeps cached between app updates.
+- The browser connects to the API server while the app's files download, and remembers the server's CORS answer for 2 hours. Without that, every API call costs two trips to the server instead of one.
 - The Poppins font comes with the app (no Google Fonts request), and the first screen preloads it.
 - Before upload, the browser shrinks face photos to 640px and CNIC photos to 1600px. Lists download photos only when they scroll into view.
 - A property or person page starts loading as soon as the pointer reaches its card.
@@ -148,4 +151,5 @@ npm run build                  # set VITE_API_URL in .env first; then upload dis
 
 - In `backend/.env`, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, and `FRONTEND_URL` (the address of the frontend).
 - The web server must answer unknown paths under the frontend with `dist/index.html`, so pages like `/properties/3` work after a refresh.
-- Files in `dist/assets/` have a hash in their names, so the server can tell browsers to cache them for a long time. Turn on gzip or Brotli compression.
+- Files in `dist/assets/` have a hash in their names, so the server can tell browsers to cache them for a long time. Turn on gzip or Brotli compression, for the API's JSON answers too.
+- Turn on PHP's OPcache (`zend_extension=opcache` in `php.ini`). Without it, PHP reads and compiles every Laravel file again on each request.

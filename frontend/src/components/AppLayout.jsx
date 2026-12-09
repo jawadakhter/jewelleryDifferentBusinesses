@@ -1,10 +1,11 @@
-import { Avatar, Button, Dropdown, Label } from '@heroui/react'
+import { Avatar, Button, Dropdown, Label, Toast } from '@heroui/react'
 import { motion } from 'framer-motion'
 import { Building2, LayoutDashboard, LogOut, Users } from 'lucide-react'
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import { initials } from '../lib/format'
+import { preloadPages } from '../pages'
 import BrandMark from './BrandMark'
 import { LoadingState } from './ui'
 
@@ -19,6 +20,10 @@ export default function AppLayout() {
   const location = useLocation()
   // Animate when moving between sections, not on every small URL change.
   const section = location.pathname.split('/')[1]
+
+  useEffect(() => {
+    preloadPages()
+  }, [])
 
   return (
     <div className="min-h-dvh">
@@ -44,7 +49,8 @@ export default function AppLayout() {
                         transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
                       />
                     )}
-                    <span className={`relative ${isActive ? 'text-accent' : 'text-muted hover:text-foreground'}`}>
+                    {/* The darker "soft" accent stays readable on the tinted pill. */}
+                    <span className={`relative ${isActive ? 'text-accent-soft-foreground' : 'text-muted hover:text-foreground'}`}>
                       {label}
                     </span>
                   </>
@@ -55,11 +61,14 @@ export default function AppLayout() {
 
           <div className="ml-auto shrink-0">
             <Dropdown>
-              <Button variant="ghost" className="gap-2 px-1.5 sm:px-2" aria-label="Account menu">
-                <Avatar size="sm" color="accent" variant="soft">
+              {/* Screen readers hear "Admin, account menu": the name it shows, so voice control
+                  ("click Admin") works too. On phones the name is for screen readers only. */}
+              <Button variant="ghost" className="gap-2 px-1.5 sm:px-2">
+                <Avatar size="sm" color="accent" variant="soft" aria-hidden="true">
                   <Avatar.Fallback>{initials(user.name)}</Avatar.Fallback>
                 </Avatar>
-                <span className="hidden max-w-40 truncate text-sm font-medium sm:inline">{user.name}</span>
+                <span className="max-w-40 truncate text-sm font-medium max-sm:sr-only">{user.name}</span>
+                <span className="sr-only">, account menu</span>
               </Button>
               <Dropdown.Popover placement="bottom end">
                 <Dropdown.Menu onAction={(key) => key === 'logout' && logout()}>
@@ -110,6 +119,9 @@ export default function AppLayout() {
           ))}
         </div>
       </nav>
+
+      {/* Messages like "Payment added". Only signed-in pages show them. */}
+      <Toast.Provider placement="top" />
     </div>
   )
 }

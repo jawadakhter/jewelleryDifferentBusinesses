@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Building2, MapPin, Plus, SearchX } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { EmptyState, ErrorState, LinkButton, LoadingState, PageHeader, PersonAvatar } from '../../components/ui'
+import { CardTitle, EmptyState, ErrorState, LinkButton, LoadingState, PageHeader, PersonAvatar } from '../../components/ui'
 import { PROPERTY_TYPES, propertyType } from '../../lib/constants'
 import { formatMoney, percentOf } from '../../lib/format'
 import { usePrefetch, useProperties } from '../../lib/queries'
@@ -73,11 +73,12 @@ export default function PropertiesPage() {
     <>
       {header}
 
-      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <Tabs
-          selectedKey={typeFilter}
-          onSelectionChange={(key) => setSearchParams(key === 'all' ? {} : { type: key }, { replace: true })}
-        >
+      <Tabs
+        selectedKey={typeFilter}
+        onSelectionChange={(key) => setSearchParams(key === 'all' ? {} : { type: key }, { replace: true })}
+        className="gap-0"
+      >
+        <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <Tabs.ListContainer className="overflow-x-auto">
             <Tabs.List aria-label="Property type">
               {[{ key: 'all', plural: 'All' }, ...PROPERTY_TYPES].map(({ key, plural }) => (
@@ -89,36 +90,40 @@ export default function PropertiesPage() {
               ))}
             </Tabs.List>
           </Tabs.ListContainer>
-        </Tabs>
 
-        <SearchField aria-label="Search properties" value={search} onChange={setSearch} className="md:w-72">
-          <SearchField.Group>
-            <SearchField.SearchIcon />
-            <SearchField.Input placeholder="Search by name or location" />
-            <SearchField.ClearButton />
-          </SearchField.Group>
-        </SearchField>
-      </div>
+          <SearchField aria-label="Search properties" value={search} onChange={setSearch} className="md:w-72">
+            <SearchField.Group>
+              <SearchField.SearchIcon />
+              <SearchField.Input placeholder="Search by name or location" />
+              <SearchField.ClearButton />
+            </SearchField.Group>
+          </SearchField>
+        </div>
 
-      {shown.length === 0 ? (
-        <EmptyState icon={SearchX} title="Nothing found" description="Try another type or search word." />
-      ) : (
-        <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence initial={false}>
-            {shown.map((property, index) => (
-              <motion.div
-                key={property.id}
-                layout
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0, transition: { delay: Math.min(index, 8) * 0.03 } }}
-                exit={{ opacity: 0, scale: 0.97 }}
-              >
-                <PropertyCard property={property} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-      )}
+        {/* One panel that follows the selected tab, so the tab points at the list it
+            controls (screen readers announce it) and the cards keep their animations. */}
+        <Tabs.Panel id={typeFilter} className="mt-0 p-0">
+          {shown.length === 0 ? (
+            <EmptyState icon={SearchX} title="Nothing found" description="Try another type or search word." />
+          ) : (
+            <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <AnimatePresence initial={false}>
+                {shown.map((property, index) => (
+                  <motion.div
+                    key={property.id}
+                    layout
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0, transition: { delay: Math.min(index, 8) * 0.03 } }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                  >
+                    <PropertyCard property={property} />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </Tabs.Panel>
+      </Tabs>
     </>
   )
 }
@@ -144,7 +149,7 @@ function PropertyCard({ property }) {
             <type.icon className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <Card.Title className="truncate text-base font-semibold">{property.title}</Card.Title>
+            <CardTitle className="truncate text-base font-semibold">{property.title}</CardTitle>
             <Card.Description className="flex items-center gap-1 truncate">
               {property.location ? (
                 <>

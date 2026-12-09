@@ -372,7 +372,8 @@ function PartnerRow({ partner, totalPrice, onAddPayment, onChangeShare, onOpenPr
               {partner.person.name}
             </button>
             {partner.person.phone ? (
-              <a href={`tel:${partner.person.phone}`} className="inline-flex max-w-full items-center gap-1 text-sm text-muted hover:text-foreground">
+              // min-h-6: a 24px tall tap target, so a thumb does not hit the name above it.
+              <a href={`tel:${partner.person.phone}`} className="inline-flex min-h-6 max-w-full items-center gap-1 text-sm text-muted hover:text-foreground">
                 <Phone className="size-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{partner.person.phone}</span>
               </a>

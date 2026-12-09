@@ -1,11 +1,11 @@
 import { Alert, Button, FieldError, Form, Input, InputGroup, Label, TextField } from '@heroui/react'
-import { motion } from 'framer-motion'
 import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import BrandMark from '../components/BrandMark'
 import { PendingButton } from '../components/ui'
+import { preloadAfterLogin } from '.'
 
 export default function Login() {
   const { login } = useAuth()
@@ -36,27 +36,17 @@ export default function Login() {
     <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <aside className="relative hidden items-center justify-center overflow-hidden bg-espresso p-12 lg:flex" aria-hidden="true">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(176_141_87/0.35),transparent_55%),radial-gradient(circle_at_80%_90%,rgb(176_141_87/0.18),transparent_50%)]" />
-        <motion.div
-          className="relative max-w-sm"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-        >
+        <div className="relative max-w-sm rise-in">
           <span className="text-gold-light">
             <BrandMark size={56} />
           </span>
           <p className="mt-6 text-4xl leading-tight font-semibold tracking-tight text-[#f3e9da]">Business Portal</p>
           <p className="mt-3 text-lg text-[#cbbba5]">One login for all your businesses.</p>
-        </motion.div>
+        </div>
       </aside>
 
       <section className="flex items-center justify-center px-4 py-10 sm:px-6">
-        <motion.div
-          className="w-full max-w-sm"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: 'easeOut', delay: 0.1 }}
-        >
+        <div className="w-full max-w-sm rise-in">
           <div className="mb-8 text-center lg:text-left">
             <span className="mb-4 inline-flex text-gold lg:hidden">
               <BrandMark size={44} />
@@ -74,7 +64,9 @@ export default function Login() {
             </Alert>
           )}
 
-          <Form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          {/* Typing is the cue to fetch the dashboard, so it opens at once after signing in
+              without slowing down the first view of this page. */}
+          <Form onSubmit={handleSubmit} onInput={preloadAfterLogin} className="flex flex-col gap-5">
             <TextField isRequired name="email" type="email" value={email} onChange={setEmail} autoFocus>
               <Label>Email</Label>
               <Input placeholder="you@example.com" autoComplete="username" inputMode="email" />
@@ -108,7 +100,7 @@ export default function Login() {
               {submitting ? 'Signing in…' : 'Sign in'}
             </PendingButton>
           </Form>
-        </motion.div>
+        </div>
       </section>
     </main>
   )

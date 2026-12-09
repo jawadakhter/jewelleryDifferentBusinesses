@@ -31,10 +31,13 @@ php artisan test
 - `app/Http/Resources/`: the JSON shape of each model. Photo links are signed and stop working after 1–2 hours.
 - `database/migrations/`: `people`, `properties`, `property_partners`, `payments`.
 - `database/seeders/`: `DatabaseSeeder` (demo user) and `DemoSeeder` (sample data, not run by default).
-- `tests/Feature/`: `AuthTest`, `PropertyTest`, `PartnerPaymentTest`, `PersonTest`.
+- `tests/Feature/`: `AuthTest`, `PropertyTest`, `PartnerPaymentTest`, `PersonTest`, `CorsTest`.
+- `config/cors.php`: which frontend may call the API (`FRONTEND_URL`). Browsers may remember the answer for 2 hours (`max_age`), which saves an extra request before each API call.
 - `app/Providers/AppServiceProvider.php`: outside production, loading a relation row by row inside a list (the "N+1" problem) throws an error. Use `with()`, `withSum()` or `withCount()` instead.
 
-For a server: `composer install --no-dev --optimize-autoloader`, then `php artisan optimize` after every update.
+For a server: `composer install --no-dev --optimize-autoloader`, then `php artisan optimize` after every update, and turn on PHP's OPcache.
+
+On your own computer, OPcache makes every API call much faster too. XAMPP ships with it switched off: in `C:\xampp\php\php.ini`, remove the `;` in front of `zend_extension=opcache`, then restart `php artisan serve`.
 
 ## Photos
 

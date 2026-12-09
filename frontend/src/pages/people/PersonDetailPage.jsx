@@ -4,7 +4,7 @@ import { Building2, CalendarDays, ChevronRight, IdCard, ImageOff, Maximize2, Pen
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ConfirmDialog from '../../components/ConfirmDialog'
-import { EmptyState, ErrorState, LinkButton, LoadingState, PageHeader, PersonAvatar, Stat, StatusChip } from '../../components/ui'
+import { CardTitle, EmptyState, ErrorState, LinkButton, LoadingState, PageHeader, PersonAvatar, Stat, StatusChip } from '../../components/ui'
 import { api } from '../../lib/api'
 import { propertyType } from '../../lib/constants'
 import { formatDate, formatMoney, percentOf } from '../../lib/format'
@@ -101,7 +101,7 @@ export default function PersonDetailPage() {
         {/* CNIC photos */}
         <Card>
           <Card.Header>
-            <Card.Title className="text-base font-semibold">CNIC photos</Card.Title>
+            <CardTitle className="text-base font-semibold">CNIC photos</CardTitle>
           </Card.Header>
           <Card.Content>
             <div className="grid grid-cols-2 gap-3">

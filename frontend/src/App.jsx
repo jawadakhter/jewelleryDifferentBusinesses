@@ -1,12 +1,12 @@
-import { Toast } from '@heroui/react'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { Suspense, useEffect } from 'react'
+import { Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
-import AppLayout from './components/AppLayout'
 import { FullPageLoader, GuestOnly, RequireAuth } from './components/RouteGuards'
+import { tokenStore } from './lib/api'
 import { queryClient } from './lib/queries'
 import {
+  AppLayout,
   Dashboard,
   Login,
   PeoplePage,
@@ -15,14 +15,13 @@ import {
   PropertiesPage,
   PropertyDetailPage,
   PropertyFormPage,
-  preloadPages,
+  preloadLayout,
 } from './pages'
 
-export default function App() {
-  useEffect(() => {
-    preloadPages()
-  }, [])
+// Signed in on this device: the frame will be needed, so fetch it alongside the login check.
+if (tokenStore.get()) preloadLayout()
 
+export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
@@ -54,7 +53,6 @@ export default function App() {
           </Suspense>
         </AuthProvider>
       </BrowserRouter>
-      <Toast.Provider placement="top" />
     </QueryClientProvider>
   )
 }

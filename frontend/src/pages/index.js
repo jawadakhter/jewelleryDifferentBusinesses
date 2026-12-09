@@ -3,6 +3,9 @@
 import { lazy } from 'react'
 
 const loaders = {
+  // The frame around the signed-in pages (header, menus, page animations). The login
+  // screen does not need it, so it is a separate file too.
+  AppLayout: () => import('../components/AppLayout'),
   Login: () => import('./Login'),
   Dashboard: () => import('./Dashboard'),
   PropertiesPage: () => import('./properties/PropertiesPage'),
@@ -13,6 +16,7 @@ const loaders = {
   PersonFormPage: () => import('./people/PersonFormPage'),
 }
 
+export const AppLayout = lazy(loaders.AppLayout)
 export const Login = lazy(loaders.Login)
 export const Dashboard = lazy(loaders.Dashboard)
 export const PropertiesPage = lazy(loaders.PropertiesPage)
@@ -22,9 +26,23 @@ export const PeoplePage = lazy(loaders.PeoplePage)
 export const PersonDetailPage = lazy(loaders.PersonDetailPage)
 export const PersonFormPage = lazy(loaders.PersonFormPage)
 
+/** Start downloading the frame now, while the app checks a saved login with the server. */
+export function preloadLayout() {
+  loaders.AppLayout().catch(() => {})
+}
+
+/** The frame and the dashboard: what the browser shows right after signing in. */
+export function preloadAfterLogin() {
+  loaders.AppLayout().catch(() => {})
+  loaders.Dashboard().catch(() => {})
+}
+
 let preloaded = false
 
-/** Download the other pages in the background once the browser is idle, so opening them is instant. */
+/**
+ * Download the other pages in the background once the browser is idle, so opening them is
+ * instant. Signed-in pages call this; the login page does not, so it loads only itself.
+ */
 export function preloadPages() {
   if (preloaded) return
   preloaded = true
