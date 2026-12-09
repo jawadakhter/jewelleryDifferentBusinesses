@@ -5,17 +5,35 @@ The frontend and backend are two separate projects:
 | Folder | Stack | Runs on |
 | --- | --- | --- |
 | [`backend/`](backend) | Laravel 12 (PHP 8.2+), Sanctum token auth, SQLite | http://localhost:8000 |
-| [`frontend/`](frontend) | React 19 + Vite, React Router | http://localhost:5173 |
+| [`frontend/`](frontend) | React 19 + Vite, HeroUI v3, Tailwind CSS 4, TanStack Query, framer-motion | http://localhost:5173 |
 
 ## What works now
 
+**Login**
+
 - Responsive login page (email + password, show/hide password, error messages).
-- After login the user goes to a protected dashboard. Without a token they are sent back to the login page.
-- The login stays after a page refresh (token in `localStorage`), and **Log out** deletes the token on the server.
+- Pages need a login. The login stays after a page refresh, and **Log out** deletes the token on the server.
+
+**Jointly bought properties**
+
+- **Properties**: plots, houses and shops, each with its total price, location, size, purchase date and notes. You can filter the list by type and search it.
+- **Partners**: add the people who bought a property together, with the share each one will pay. **Divide equally** splits the price between them. A warning shows when the shares add up to less or more than the price.
+- **Payments**: record every payment a partner makes (amount, date, note). Each partner shows what they paid and what is left, plus a status: *Paid*, *Partly paid* or *Not paid*.
+- **People**: name, phone, photo, CNIC number, and photos of the CNIC front and back. Only the name is required.
+- **Dashboard**: how many plots, houses and shops there are, the money collected and still due, who still has to pay the most, and the latest payments.
+- Works on phones: a bottom navigation bar, and dialogs that open as sheets from the bottom.
+
+### How the money is counted
+
+Amounts are whole rupees.
+
+- **Share**: what a partner agreed to pay for a property.
+- **Paid**: the total of that partner's payments. **Left** is share minus paid. If someone paid more than their share, they show **Extra paid** instead.
+- **Still due** on a property is its price minus everything paid. This can differ from the total of what the partners have left: some of the price may not be given to any partner yet, or someone may have paid extra. The property page shows a warning or an "Extra paid" line when that happens.
 
 ## Requirements
 
-- PHP 8.2 or newer with the `pdo_sqlite` extension, and Composer
+- PHP 8.2 or newer with the `pdo_sqlite` and `fileinfo` extensions, and Composer
 - Node.js 20.19+ or 22.12+, and npm
 
 ## 1. Backend setup
@@ -25,12 +43,16 @@ cd backend
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate --seed     # creates database/database.sqlite and the demo user
+php artisan migrate --seed     # creates database/database.sqlite, the tables and the demo user
 php artisan serve              # http://localhost:8000
 ```
 
 On Windows PowerShell, use `copy .env.example .env` instead of `cp`.
 If `migrate` asks whether to create the SQLite database, answer **yes**.
+
+**Already set up from the login-only version?** Run `php artisan migrate` to add the new tables.
+
+**Sample data (optional):** `php artisan db:seed --class=DemoSeeder` adds 8 made-up people and a plot, a house and a shop with partners and payments. Run it only once, on a database you are only using to try the portal.
 
 ## 2. Frontend setup
 
@@ -51,19 +73,51 @@ npm run dev                    # http://localhost:5173
 
 The demo user comes from `backend/database/seeders/DatabaseSeeder.php`. Change it before you use this anywhere real.
 
+## Photos
+
+- Photos are saved inside the project in `backend/storage/app/private/people/`. Git ignores this folder, so back it up together with `backend/database/database.sqlite`.
+- The folder is not public. The API sends each photo as a signed link that stops working after 1–2 hours, and the app gets new links each time it loads the data.
+- Accepted: JPG, PNG and WebP, up to 5 MB each. The browser shrinks big phone photos before uploading them.
+- Deleting a person or replacing a photo deletes the old file.
+
 ## API
 
-| Method | URL | Auth | What it does |
-| --- | --- | --- | --- |
-| POST | `/api/login` | — | Takes `email` and `password`, returns `{ token, user }`. Max 10 tries per minute. |
-| GET | `/api/user` | Bearer token | Returns the logged-in user. |
-| POST | `/api/logout` | Bearer token | Deletes the current token. |
+Every URL except `/api/login` needs the header `Authorization: Bearer <token>`.
+
+| Method | URL | What it does |
+| --- | --- | --- |
+| POST | `/api/login` | Takes `email` and `password`, returns `{ token, user }`. Max 10 tries per minute. |
+| GET | `/api/user` | The logged-in user. |
+| POST | `/api/logout` | Deletes the current token. |
+| GET | `/api/dashboard` | Counts per type, money totals, partners who still have to pay, latest payments. |
+| GET | `/api/properties` | All properties, with partners and money totals. |
+| POST | `/api/properties` | Create: `type` (`plot`, `house` or `shop`), `title`, `total_price`, and optional `location`, `size`, `purchase_date`, `notes`. |
+| GET | `/api/properties/{id}` | One property, with partners, their people and payments. |
+| PUT | `/api/properties/{id}` | Update a property (same fields as create). |
+| DELETE | `/api/properties/{id}` | Delete a property with its partners and payments. People are kept. |
+| POST | `/api/properties/{id}/partners` | Add a partner: `person_id`, `share_amount`. |
+| POST | `/api/properties/{id}/split-equally` | Divide the price equally between the partners. |
+| PUT | `/api/partners/{id}` | Change a partner's `share_amount`. |
+| DELETE | `/api/partners/{id}` | Remove a partner and their payments. |
+| POST | `/api/partners/{id}/payments` | Add a payment: `amount`, `paid_on`, optional `note`. |
+| DELETE | `/api/payments/{id}` | Delete a payment. |
+| GET | `/api/people` | All people, with how many properties they are in and what they paid. |
+| POST | `/api/people` | Create (multipart form): `name`, and optional `phone`, `cnic`, `photo`, `cnic_front`, `cnic_back`. |
+| GET | `/api/people/{id}` | One person, with their properties. |
+| PUT | `/api/people/{id}` | Update. To send files, use POST with `_method=PUT`. Send `remove_photo=1`, `remove_cnic_front=1` or `remove_cnic_back=1` to delete a photo. |
+| DELETE | `/api/people/{id}` | Delete a person. Refused while they are a partner in any property. |
+
+A CNIC can be sent with or without dashes and is saved as `12345-1234567-1`. Each CNIC can belong to only one person.
 
 CORS only allows the origin in `FRONTEND_URL` in `backend/.env` (default `http://localhost:5173`). Separate several origins with commas.
 
-## Tests
+## Checks
 
 ```bash
 cd backend
-php artisan test
+php artisan test               # API tests
+
+cd ../frontend
+npm run lint
+npm run build
 ```

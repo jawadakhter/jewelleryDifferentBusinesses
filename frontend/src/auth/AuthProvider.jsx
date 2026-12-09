@@ -1,8 +1,10 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { api, tokenStore } from '../api'
+import { SESSION_EXPIRED_EVENT, api, tokenStore } from '../lib/api'
 import { AuthContext } from './context'
 
 export function AuthProvider({ children }) {
+  const queryClient = useQueryClient()
   const [user, setUser] = useState(null)
   // Only wait for the server when a token was saved from an earlier visit.
   const [loading, setLoading] = useState(() => Boolean(tokenStore.get()))
@@ -15,8 +17,8 @@ export function AuthProvider({ children }) {
       .then((currentUser) => {
         if (!cancelled) setUser(currentUser)
       })
-      .catch((error) => {
-        if (error.status === 401) tokenStore.clear()
+      .catch(() => {
+        // A 401 already cleared the token; other errors just show the login page.
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -26,6 +28,16 @@ export function AuthProvider({ children }) {
       cancelled = true
     }
   }, [])
+
+  // Any API call that gets "401 Unauthenticated" sends the user back to login.
+  useEffect(() => {
+    const handleExpired = () => {
+      setUser(null)
+      queryClient.clear()
+    }
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired)
+  }, [queryClient])
 
   const login = useCallback(async (email, password) => {
     const data = await api('/login', { method: 'POST', body: { email, password } })
@@ -41,7 +53,8 @@ export function AuthProvider({ children }) {
     }
     tokenStore.clear()
     setUser(null)
-  }, [])
+    queryClient.clear()
+  }, [queryClient])
 
   const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout])
 

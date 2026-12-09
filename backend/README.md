@@ -1,22 +1,40 @@
 # Backend (Laravel 12 API)
 
-JSON API for the frontend. Login uses Laravel Sanctum API tokens.
+JSON API for the frontend. Login uses Laravel Sanctum API tokens. The database is SQLite.
 
 ```bash
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate --seed   # demo user: admin@example.com / password
-php artisan serve            # http://localhost:8000
+php artisan migrate --seed                  # demo user: admin@example.com / password
+php artisan db:seed --class=DemoSeeder      # optional sample properties and people
+php artisan serve                           # http://localhost:8000
 php artisan test
 ```
 
 ## Files
 
-- `routes/api.php` – `POST /api/login`, `GET /api/user`, `POST /api/logout`
-- `app/Http/Controllers/Api/AuthController.php` – login, current user, logout
-- `config/cors.php` – allows only the origins in `FRONTEND_URL`
-- `database/seeders/DatabaseSeeder.php` – demo user
-- `tests/Feature/AuthTest.php` – tests for the login flow
+- `routes/api.php`: all API routes. Everything except login needs a token.
+- `app/Http/Controllers/Api/`
+  - `AuthController.php`: login, current user, logout.
+  - `PropertyController.php`: properties, with validation.
+  - `PropertyPartnerController.php`: add, change and remove partners; divide the price equally.
+  - `PaymentController.php`: add and delete payments.
+  - `PersonController.php`: people, with photo uploads and CNIC checks.
+  - `DashboardController.php`: counts and money totals.
+- `app/Models/`:
+  - `Property`: `totals()` gives paid, still due, and price not given to anyone.
+  - `PropertyPartner`: one person's share in one property; paid, left, extra and status.
+  - `Payment`.
+  - `Person`: deletes the person's photo files when the person is deleted.
+- `app/Enums/PropertyType.php`: `plot`, `house`, `shop`.
+- `app/Http/Resources/`: the JSON shape of each model. Photo links are signed and stop working after 1–2 hours.
+- `database/migrations/`: `people`, `properties`, `property_partners`, `payments`.
+- `database/seeders/`: `DatabaseSeeder` (demo user) and `DemoSeeder` (sample data, not run by default).
+- `tests/Feature/`: `AuthTest`, `PropertyTest`, `PartnerPaymentTest`, `PersonTest`.
 
-See the [main README](../README.md) for the full setup.
+## Photos
+
+Uploads go to the private `local` disk: `storage/app/private/people/`. They are not public. Laravel's built-in `storage.local` route serves them, and only through signed links. Git ignores the folder, so back it up together with `database/database.sqlite`.
+
+See the [main README](../README.md) for the full setup and the API list.

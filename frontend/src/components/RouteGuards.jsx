@@ -1,11 +1,11 @@
+import { Spinner } from '@heroui/react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 
 function FullPageLoader() {
   return (
-    <div className="page-loader" role="status">
-      <span className="spinner" aria-hidden="true" />
-      <span className="sr-only">Loading…</span>
+    <div className="grid min-h-dvh place-items-center" role="status" aria-label="Loading">
+      <Spinner size="lg" />
     </div>
   )
 }

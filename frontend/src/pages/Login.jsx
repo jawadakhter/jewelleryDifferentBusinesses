@@ -1,7 +1,11 @@
+import { Alert, Button, FieldError, Form, Input, InputGroup, Label, TextField } from '@heroui/react'
+import { motion } from 'framer-motion'
+import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import BrandMark from '../components/BrandMark'
+import { PendingButton } from '../components/ui'
 
 export default function Login() {
   const { login } = useAuth()
@@ -29,79 +33,82 @@ export default function Login() {
   }
 
   return (
-    <main className="auth-page">
-      <aside className="auth-brand" aria-hidden="true">
-        <div className="auth-brand__inner">
-          <BrandMark size={56} />
-          <p className="auth-brand__name">Jewellery Business Portal</p>
-          <p className="auth-brand__tagline">One login for all your jewellery businesses.</p>
-        </div>
+    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+      <aside className="relative hidden items-center justify-center overflow-hidden bg-espresso p-12 lg:flex" aria-hidden="true">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(176_141_87/0.35),transparent_55%),radial-gradient(circle_at_80%_90%,rgb(176_141_87/0.18),transparent_50%)]" />
+        <motion.div
+          className="relative max-w-sm"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+        >
+          <span className="text-gold-light">
+            <BrandMark size={56} />
+          </span>
+          <p className="mt-5 font-serif text-4xl leading-tight text-[#f3e9da]">Jewellery Business Portal</p>
+          <p className="mt-3 text-lg text-[#cbbba5]">One login for all your jewellery businesses.</p>
+        </motion.div>
       </aside>
 
-      <section className="auth-panel">
-        <div className="auth-card">
-          <header className="auth-card__header">
-            <span className="auth-card__logo">
-              <BrandMark size={40} />
+      <section className="flex items-center justify-center px-4 py-10 sm:px-6">
+        <motion.div
+          className="w-full max-w-sm"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: 'easeOut', delay: 0.1 }}
+        >
+          <div className="mb-8 text-center lg:text-left">
+            <span className="mb-4 inline-flex text-gold lg:hidden">
+              <BrandMark size={44} />
             </span>
-            <h1>Sign in</h1>
-            <p>Enter your email and password to continue.</p>
-          </header>
+            <h1 className="font-serif text-3xl font-semibold">Sign in</h1>
+            <p className="mt-1.5 text-sm text-muted">Enter your email and password to continue.</p>
+          </div>
 
           {error && (
-            <div className="alert" role="alert">
-              {error}
-            </div>
+            <Alert status="danger" className="mb-5">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Description>{error}</Alert.Description>
+              </Alert.Content>
+            </Alert>
           )}
 
-          <form onSubmit={handleSubmit}>
-            <div className="field">
-              <label htmlFor="email">Email</label>
-              <input
-                id="email"
-                type="email"
-                name="email"
-                autoComplete="username"
-                inputMode="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoFocus
-              />
-            </div>
+          <Form onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <TextField isRequired name="email" type="email" value={email} onChange={setEmail} autoFocus>
+              <Label>Email</Label>
+              <Input placeholder="you@example.com" autoComplete="username" inputMode="email" />
+              <FieldError />
+            </TextField>
 
-            <div className="field">
-              <label htmlFor="password">Password</label>
-              <div className="password-input">
-                <input
-                  id="password"
+            <TextField isRequired name="password" value={password} onChange={setPassword}>
+              <Label>Password</Label>
+              <InputGroup>
+                <InputGroup.Input
                   type={showPassword ? 'text' : 'password'}
-                  name="password"
-                  autoComplete="current-password"
                   placeholder="Your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
+                  autoComplete="current-password"
                 />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-pressed={showPassword}
-                  aria-controls="password"
-                >
-                  {showPassword ? 'Hide' : 'Show'}
-                </button>
-              </div>
-            </div>
+                <InputGroup.Suffix className="pe-0">
+                  <Button
+                    isIconOnly
+                    size="sm"
+                    variant="ghost"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onPress={() => setShowPassword((visible) => !visible)}
+                  >
+                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </Button>
+                </InputGroup.Suffix>
+              </InputGroup>
+              <FieldError />
+            </TextField>
 
-            <button type="submit" className="btn btn--primary btn--block" disabled={submitting}>
-              {submitting && <span className="spinner spinner--small" aria-hidden="true" />}
+            <PendingButton type="submit" size="lg" fullWidth isPending={submitting} className="mt-1">
               {submitting ? 'Signing in…' : 'Sign in'}
-            </button>
-          </form>
-        </div>
+            </PendingButton>
+          </Form>
+        </motion.div>
       </section>
     </main>
   )
