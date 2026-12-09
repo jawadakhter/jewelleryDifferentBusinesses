@@ -1,10 +1,12 @@
 import { Avatar, Button, Dropdown, Label } from '@heroui/react'
 import { motion } from 'framer-motion'
 import { Building2, LayoutDashboard, LogOut, Users } from 'lucide-react'
+import { Suspense } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import { initials } from '../lib/format'
 import BrandMark from './BrandMark'
+import { LoadingState } from './ui'
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -24,8 +26,8 @@ export default function AppLayout() {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link to="/dashboard" className="flex min-w-0 items-center gap-2.5 text-gold">
             <BrandMark size={28} />
-            <span className="truncate font-serif text-lg font-semibold text-foreground">
-              Jewellery Business Portal
+            <span className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+              Business Portal
             </span>
           </Link>
 
@@ -79,7 +81,10 @@ export default function AppLayout() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
-          <Outlet />
+          {/* Keeps the header and navigation on screen while a page's file downloads. */}
+          <Suspense fallback={<LoadingState />}>
+            <Outlet />
+          </Suspense>
         </motion.div>
       </main>
 

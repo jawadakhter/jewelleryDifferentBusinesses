@@ -1,11 +1,13 @@
-# Jewellery Business Portal
+# Business Portal
+
+One portal for several businesses. The first module tracks properties bought together with partners.
 
 The frontend and backend are two separate projects:
 
 | Folder | Stack | Runs on |
 | --- | --- | --- |
 | [`backend/`](backend) | Laravel 12 (PHP 8.2+), Sanctum token auth, SQLite | http://localhost:8000 |
-| [`frontend/`](frontend) | React 19 + Vite, HeroUI v3, Tailwind CSS 4, TanStack Query, framer-motion | http://localhost:5173 |
+| [`frontend/`](frontend) | React 19 + Vite, HeroUI v3, Tailwind CSS 4, TanStack Query, framer-motion, Poppins font | http://localhost:5173 |
 
 ## What works now
 
@@ -21,7 +23,16 @@ The frontend and backend are two separate projects:
 - **Payments**: record every payment a partner makes (amount, date, note). Each partner shows what they paid and what is left, plus a status: *Paid*, *Partly paid* or *Not paid*.
 - **People**: name, phone, photo, CNIC number, and photos of the CNIC front and back. Only the name is required.
 - **Dashboard**: how many plots, houses and shops there are, the money collected and still due, who still has to pay the most, and the latest payments.
-- Works on phones: a bottom navigation bar, and dialogs that open as sheets from the bottom.
+- Works on phones: a bottom navigation bar, and dialogs that open as sheets from the bottom. Checked on screens from 320px phones to 1920px monitors. Nothing scrolls sideways, and amounts are never cut off: on narrow cards each amount gets its own line.
+
+### Speed
+
+- Each page is its own file that downloads when it is first opened. The other pages download in the background once the app is idle, so moving between them is instant.
+- React and the router are in a separate file that the browser keeps cached between app updates.
+- The Poppins font comes with the app (no Google Fonts request), and the first screen preloads it.
+- Before upload, the browser shrinks face photos to 640px and CNIC photos to 1600px. Lists download photos only when they scroll into view.
+- A property or person page starts loading as soon as the pointer reaches its card.
+- Backend: outside production, Laravel throws an error when a list loads related rows one by one (the "N+1" problem), so slow queries get caught early.
 
 ### How the money is counted
 
@@ -121,3 +132,20 @@ cd ../frontend
 npm run lint
 npm run build
 ```
+
+## Putting it on a server
+
+```bash
+cd backend
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize           # caches config, routes, views and events; run again after each update
+
+cd ../frontend
+npm ci
+npm run build                  # set VITE_API_URL in .env first; then upload dist/
+```
+
+- In `backend/.env`, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, and `FRONTEND_URL` (the address of the frontend).
+- The web server must answer unknown paths under the frontend with `dist/index.html`, so pages like `/properties/3` work after a refresh.
+- Files in `dist/assets/` have a hash in their names, so the server can tell browsers to cache them for a long time. Turn on gzip or Brotli compression.

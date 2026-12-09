@@ -54,7 +54,7 @@ export default function PersonDetailPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         {/* Contact details */}
         <Card>
           <Card.Content className="items-center gap-4 text-center sm:flex-row sm:text-left lg:flex-col lg:text-center">
@@ -101,7 +101,7 @@ export default function PersonDetailPage() {
         {/* CNIC photos */}
         <Card>
           <Card.Header>
-            <Card.Title className="font-serif text-lg">CNIC photos</Card.Title>
+            <Card.Title className="text-base font-semibold">CNIC photos</Card.Title>
           </Card.Header>
           <Card.Content>
             <div className="grid grid-cols-2 gap-3">
@@ -114,7 +114,13 @@ export default function PersonDetailPage() {
                     className="group relative aspect-[1.586] overflow-hidden rounded-xl border border-border focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                     aria-label={`Show ${photo.label} larger`}
                   >
-                    <img src={photo.url} alt={photo.label} className="size-full object-cover transition-transform group-hover:scale-105" />
+                    <img
+                      src={photo.url}
+                      alt={photo.label}
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-cover transition-transform group-hover:scale-105"
+                    />
                     <span className="absolute right-2 bottom-2 grid size-7 place-items-center rounded-full bg-black/50 text-white">
                       <Maximize2 className="size-3.5" aria-hidden="true" />
                     </span>
@@ -141,19 +147,24 @@ export default function PersonDetailPage() {
 
       {/* Money across all properties */}
       <Card className="mt-4">
-        <Card.Content>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Stat label="Properties" value={summary.properties_count} />
-            <Stat label="Total share" value={formatMoney(summary.share_total)} />
-            <Stat label="Paid" value={formatMoney(summary.paid_total)} tone="success" />
-            <Stat label="Left to pay" value={formatMoney(summary.pending_total)} tone={summary.pending_total > 0 ? 'warning' : 'success'} />
+        <Card.Content className="@container">
+          <div className="grid grid-cols-1 gap-3 @xs:grid-cols-2 @xs:gap-4 @3xl:grid-cols-4">
+            <Stat label="Properties" value={summary.properties_count} adapt="xs" />
+            <Stat label="Total share" value={formatMoney(summary.share_total)} adapt="xs" />
+            <Stat label="Paid" value={formatMoney(summary.paid_total)} tone="success" adapt="xs" />
+            <Stat
+              label="Left to pay"
+              value={formatMoney(summary.pending_total)}
+              tone={summary.pending_total > 0 ? 'warning' : 'success'}
+              adapt="xs"
+            />
           </div>
         </Card.Content>
       </Card>
 
       {/* Properties this person is in */}
       <section className="mt-8" aria-labelledby="person-properties">
-        <h2 id="person-properties" className="mb-4 font-serif text-xl font-semibold">
+        <h2 id="person-properties" className="mb-4 text-lg font-semibold">
           Properties
         </h2>
         {!isPartner ? (
@@ -175,8 +186,8 @@ export default function PersonDetailPage() {
                     className="group block rounded-3xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                   >
                     <Card className="transition-shadow group-hover:shadow-md">
-                      <Card.Content className="gap-4 md:flex-row md:items-center">
-                        <div className="flex min-w-0 items-center gap-3 md:w-72 md:shrink-0">
+                      <Card.Content className="gap-4 lg:flex-row lg:items-center">
+                        <div className="flex min-w-0 items-center gap-3 lg:w-72 lg:shrink-0">
                           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
                             <type.icon className="size-5" aria-hidden="true" />
                           </span>
@@ -184,29 +195,36 @@ export default function PersonDetailPage() {
                             <p className="truncate font-medium">{partnership.property.title}</p>
                             <p className="truncate text-sm text-muted">{partnership.property.location || type.label}</p>
                           </div>
-                          <div className="md:hidden">
+                          <div className="shrink-0">
                             <StatusChip status={partnership.status} />
                           </div>
                         </div>
-                        <div className="grid flex-1 grid-cols-3 gap-3">
-                          <Stat label="Share" value={formatMoney(partnership.share_amount)} size="md" />
-                          <Stat label="Paid" value={formatMoney(partnership.paid_amount)} tone="success" size="md" />
-                          <Stat
-                            label="Left"
-                            value={formatMoney(partnership.remaining_amount)}
-                            tone={partnership.remaining_amount > 0 ? 'warning' : 'success'}
-                            size="md"
-                          />
-                          <ProgressBar aria-label="Paid" value={Math.min(paid, 100)} size="sm" color={partnership.status === 'paid' ? 'success' : 'accent'} className="col-span-3">
-                            <ProgressBar.Track>
-                              <ProgressBar.Fill />
-                            </ProgressBar.Track>
-                          </ProgressBar>
+                        {/* One line per amount on a narrow card, three columns once there is room. */}
+                        <div className="@container min-w-0 flex-1">
+                          <div className="grid grid-cols-1 gap-2 @sm:grid-cols-3 @sm:gap-3">
+                            <Stat label="Share" value={formatMoney(partnership.share_amount)} size="md" adapt="sm" />
+                            <Stat label="Paid" value={formatMoney(partnership.paid_amount)} tone="success" size="md" adapt="sm" />
+                            <Stat
+                              label="Left"
+                              value={formatMoney(partnership.remaining_amount)}
+                              tone={partnership.remaining_amount > 0 ? 'warning' : 'success'}
+                              size="md"
+                              adapt="sm"
+                            />
+                            <ProgressBar
+                              aria-label="Paid"
+                              value={Math.min(paid, 100)}
+                              size="sm"
+                              color={partnership.status === 'paid' ? 'success' : 'accent'}
+                              className="mt-1 @sm:col-span-3 @sm:mt-0"
+                            >
+                              <ProgressBar.Track>
+                                <ProgressBar.Fill />
+                              </ProgressBar.Track>
+                            </ProgressBar>
+                          </div>
                         </div>
-                        <div className="hidden items-center gap-2 md:flex">
-                          <StatusChip status={partnership.status} />
-                          <ChevronRight className="size-4 text-muted" aria-hidden="true" />
-                        </div>
+                        <ChevronRight className="hidden size-4 shrink-0 text-muted lg:block" aria-hidden="true" />
                       </Card.Content>
                     </Card>
                   </Link>
@@ -226,7 +244,9 @@ export default function PersonDetailPage() {
               <Modal.Heading>{viewing?.label}</Modal.Heading>
             </Modal.Header>
             <Modal.Body>
-              {viewing && <img src={viewing.url} alt={viewing.label} className="max-h-[70vh] w-full rounded-xl object-contain" />}
+              {viewing && (
+                <img src={viewing.url} alt={viewing.label} decoding="async" className="max-h-[70vh] w-full rounded-xl object-contain" />
+              )}
             </Modal.Body>
           </Modal.Dialog>
         </Modal.Container>

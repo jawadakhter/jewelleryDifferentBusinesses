@@ -100,7 +100,7 @@ function PropertyForm({ property }) {
               <FieldError />
             </TextField>
 
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <TextField name="location" value={location} onChange={setLocation}>
                 <Label>Location</Label>
                 <Input placeholder="e.g. Model Town, Lahore" />
@@ -114,7 +114,7 @@ function PropertyForm({ property }) {
               </TextField>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <MoneyField
                 label="Total price"
                 name="total_price"

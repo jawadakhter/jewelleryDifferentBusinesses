@@ -1,17 +1,19 @@
 import { Card, Chip, ProgressBar, SearchField, Tabs } from '@heroui/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Building2, MapPin, Plus, SearchX } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { EmptyState, ErrorState, LinkButton, LoadingState, PageHeader, PersonAvatar } from '../../components/ui'
 import { PROPERTY_TYPES, propertyType } from '../../lib/constants'
 import { formatMoney, percentOf } from '../../lib/format'
-import { useProperties } from '../../lib/queries'
+import { usePrefetch, useProperties } from '../../lib/queries'
 
 export default function PropertiesPage() {
   const { data: properties, isPending, error, refetch } = useProperties()
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
+  // Typing stays smooth: the list catches up a moment later on slow phones.
+  const deferredSearch = useDeferredValue(search)
 
   const typeFilter = PROPERTY_TYPES.some((t) => t.key === searchParams.get('type')) ? searchParams.get('type') : 'all'
 
@@ -24,13 +26,13 @@ export default function PropertiesPage() {
   }, [properties])
 
   const shown = useMemo(() => {
-    const query = search.trim().toLowerCase()
+    const query = deferredSearch.trim().toLowerCase()
     return (properties ?? []).filter(
       (p) =>
         (typeFilter === 'all' || p.type === typeFilter) &&
         (!query || p.title.toLowerCase().includes(query) || p.location?.toLowerCase().includes(query)),
     )
-  }, [properties, typeFilter, search])
+  }, [properties, typeFilter, deferredSearch])
 
   const header = (
     <PageHeader
@@ -101,7 +103,7 @@ export default function PropertiesPage() {
       {shown.length === 0 ? (
         <EmptyState icon={SearchX} title="Nothing found" description="Try another type or search word." />
       ) : (
-        <motion.div layout className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence initial={false}>
             {shown.map((property, index) => (
               <motion.div
@@ -127,10 +129,13 @@ function PropertyCard({ property }) {
   const collected = percentOf(totals.paid_total, property.total_price)
   const partners = property.partners ?? []
   const extraPartners = partners.length - 5
+  const prefetch = usePrefetch()
 
   return (
     <Link
       to={`/properties/${property.id}`}
+      onPointerEnter={() => prefetch.property(property.id)}
+      onFocus={() => prefetch.property(property.id)}
       className="group block h-full rounded-3xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
     >
       <Card className="h-full transition-shadow group-hover:shadow-md">

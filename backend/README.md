@@ -32,6 +32,9 @@ php artisan test
 - `database/migrations/`: `people`, `properties`, `property_partners`, `payments`.
 - `database/seeders/`: `DatabaseSeeder` (demo user) and `DemoSeeder` (sample data, not run by default).
 - `tests/Feature/`: `AuthTest`, `PropertyTest`, `PartnerPaymentTest`, `PersonTest`.
+- `app/Providers/AppServiceProvider.php`: outside production, loading a relation row by row inside a list (the "N+1" problem) throws an error. Use `with()`, `withSum()` or `withCount()` instead.
+
+For a server: `composer install --no-dev --optimize-autoloader`, then `php artisan optimize` after every update.
 
 ## Photos
 

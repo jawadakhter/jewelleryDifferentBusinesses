@@ -1,18 +1,21 @@
 import { Card, SearchField } from '@heroui/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { IdCard, Phone, Plus, SearchX, Users } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EmptyState, ErrorState, LinkButton, LoadingState, PageHeader, PersonAvatar } from '../../components/ui'
 import { formatMoney } from '../../lib/format'
-import { usePeople } from '../../lib/queries'
+import { usePeople, usePrefetch } from '../../lib/queries'
 
 export default function PeoplePage() {
   const { data: people, isPending, error, refetch } = usePeople()
   const [search, setSearch] = useState('')
+  // Typing stays smooth: the list catches up a moment later on slow phones.
+  const deferredSearch = useDeferredValue(search)
+  const prefetch = usePrefetch()
 
   const shown = useMemo(() => {
-    const query = search.trim().toLowerCase()
+    const query = deferredSearch.trim().toLowerCase()
     const digits = query.replace(/\D/g, '')
     if (!query) return people ?? []
     return (people ?? []).filter(
@@ -21,7 +24,7 @@ export default function PeoplePage() {
         (digits && person.phone?.replace(/\D/g, '').includes(digits)) ||
         (digits && person.cnic?.replace(/\D/g, '').includes(digits)),
     )
-  }, [people, search])
+  }, [people, deferredSearch])
 
   const header = (
     <PageHeader
@@ -73,7 +76,7 @@ export default function PeoplePage() {
       {shown.length === 0 ? (
         <EmptyState icon={SearchX} title="No one found" description="Try another name, phone number or CNIC." />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence initial={false}>
             {shown.map((person, index) => (
               <motion.div
@@ -85,6 +88,8 @@ export default function PeoplePage() {
               >
                 <Link
                   to={`/people/${person.id}`}
+                  onPointerEnter={() => prefetch.person(person.id)}
+                  onFocus={() => prefetch.person(person.id)}
                   className="group block h-full rounded-3xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                 >
                   <Card className="h-full transition-shadow group-hover:shadow-md">

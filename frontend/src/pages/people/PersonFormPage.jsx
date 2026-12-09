@@ -10,7 +10,8 @@ import { shrinkImage } from '../../lib/image'
 import { useApiMutation, usePerson } from '../../lib/queries'
 
 const IMAGE_FIELDS = [
-  { key: 'photo', label: 'Photo', hint: 'Face photo', shape: 'square', maxSide: 800 },
+  // Shown at most a few hundred pixels wide, so 640px is plenty and keeps lists light.
+  { key: 'photo', label: 'Photo', hint: 'Face photo', shape: 'square', maxSide: 640 },
   { key: 'cnic_front', label: 'CNIC front', hint: 'Front side of the card', shape: 'card', maxSide: 1600 },
   { key: 'cnic_back', label: 'CNIC back', hint: 'Back side of the card', shape: 'card', maxSide: 1600 },
 ]
@@ -94,7 +95,7 @@ function PersonForm({ person }) {
       <Form onSubmit={handleSubmit} validationErrors={errors} className="flex flex-col gap-4">
         <Card>
           <Card.Header>
-            <Card.Title className="font-serif text-lg">Details</Card.Title>
+            <Card.Title className="text-base font-semibold">Details</Card.Title>
           </Card.Header>
           <Card.Content className="gap-5">
             <TextField name="name" value={name} onChange={setName} isRequired autoFocus={!isEdit}>
@@ -103,7 +104,7 @@ function PersonForm({ person }) {
               <FieldError />
             </TextField>
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <TextField name="phone" type="tel" value={phone} onChange={setPhone}>
                 <Label>Phone</Label>
                 <Input placeholder="0300-1234567" inputMode="tel" autoComplete="off" />
@@ -122,11 +123,11 @@ function PersonForm({ person }) {
 
         <Card>
           <Card.Header>
-            <Card.Title className="font-serif text-lg">Photos</Card.Title>
+            <Card.Title className="text-base font-semibold">Photos</Card.Title>
             <Card.Description>All optional. Big phone photos are made smaller before upload.</Card.Description>
           </Card.Header>
           <Card.Content>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-[1fr_1.4fr_1.4fr]">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1.4fr)]">
               {IMAGE_FIELDS.map((field) => (
                 <div key={field.key} className={field.key === 'photo' ? 'col-span-2 max-w-48 sm:col-span-1 sm:max-w-none' : ''}>
                   <ImagePicker

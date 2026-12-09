@@ -1,4 +1,4 @@
-import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 
 export const queryClient = new QueryClient({
@@ -31,8 +31,11 @@ export function useProperties() {
   return useQuery({ queryKey: keys.propertyList, queryFn: () => api('/properties').then(unwrap) })
 }
 
+const propertyQuery = (id) => queryOptions({ queryKey: keys.property(id), queryFn: () => api(`/properties/${id}`).then(unwrap) })
+const personQuery = (id) => queryOptions({ queryKey: keys.person(id), queryFn: () => api(`/people/${id}`).then(unwrap) })
+
 export function useProperty(id) {
-  return useQuery({ queryKey: keys.property(id), queryFn: () => api(`/properties/${id}`).then(unwrap) })
+  return useQuery(propertyQuery(id))
 }
 
 export function usePeople() {
@@ -40,7 +43,20 @@ export function usePeople() {
 }
 
 export function usePerson(id) {
-  return useQuery({ queryKey: keys.person(id), queryFn: () => api(`/people/${id}`).then(unwrap) })
+  return useQuery(personQuery(id))
+}
+
+/**
+ * Start loading a property or person page when the pointer reaches its link (or it gets
+ * keyboard focus), so the page is usually ready by the time it opens. Nothing is
+ * fetched again while the data is still fresh.
+ */
+export function usePrefetch() {
+  const client = useQueryClient()
+  return {
+    property: (id) => client.prefetchQuery(propertyQuery(id)),
+    person: (id) => client.prefetchQuery(personQuery(id)),
+  }
 }
 
 /**

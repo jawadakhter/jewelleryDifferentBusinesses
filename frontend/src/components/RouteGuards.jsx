@@ -2,9 +2,9 @@ import { Spinner } from '@heroui/react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 
-function FullPageLoader() {
+export function FullPageLoader() {
   return (
-    <div className="grid min-h-dvh place-items-center" role="status" aria-label="Loading">
+    <div className="grid min-h-dvh place-items-center appear-late" role="status" aria-label="Loading">
       <Spinner size="lg" />
     </div>
   )

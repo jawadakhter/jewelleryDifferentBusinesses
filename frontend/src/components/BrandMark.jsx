@@ -1,12 +1,12 @@
-// Simple gem icon used as the logo.
+// Logo: stacked layers, for several businesses in one place.
 export default function BrandMark({ size = 40 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M14 8h20l8 10-18 22L6 18l8-10Z" fill="currentColor" opacity=".16" />
+      <path d="M24 6 42 15 24 24 6 15Z" fill="currentColor" opacity=".16" />
       <path
-        d="M14 8h20l8 10-18 22L6 18l8-10ZM6 18h36M14 8l4 10 6 22M34 8l-4 10-6 22M18 18l6-10 6 10"
+        d="M24 6 42 15 24 24 6 15ZM6 24l18 9 18-9M6 33l18 9 18-9"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

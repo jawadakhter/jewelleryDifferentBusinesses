@@ -126,17 +126,18 @@ export default function PropertyDetailPage() {
 
       {/* Money summary */}
       <Card>
-        <Card.Content className="gap-5">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Stat label="Total price" value={formatMoney(property.total_price)} hint={formatInWords(property.total_price)} />
-            <Stat label="Collected" value={formatMoney(totals.paid_total)} hint={`${collected}% of the price`} tone="success" />
+        <Card.Content className="@container gap-5">
+          <div className="grid grid-cols-1 gap-3 @xs:grid-cols-2 @xs:gap-4 @3xl:grid-cols-4">
+            <Stat label="Total price" value={formatMoney(property.total_price)} hint={formatInWords(property.total_price)} adapt="xs" />
+            <Stat label="Collected" value={formatMoney(totals.paid_total)} hint={`${collected}% of the price`} tone="success" adapt="xs" />
             <Stat
               label="Still due"
               value={formatMoney(totals.pending_total)}
               hint={formatInWords(totals.pending_total) || 'Nothing due'}
               tone={totals.pending_total > 0 ? 'warning' : 'success'}
+              adapt="xs"
             />
-            <Stat label="Partners" value={partnerCount} hint={`Shares: ${formatMoney(totals.shares_total)}`} />
+            <Stat label="Partners" value={partnerCount} hint={`Shares: ${formatMoney(totals.shares_total)}`} adapt="xs" />
           </div>
           <ProgressBar aria-label="Money collected" value={Math.min(collected, 100)} color={collected >= 100 ? 'success' : 'accent'}>
             <ProgressBar.Track>
@@ -169,7 +170,7 @@ export default function PropertyDetailPage() {
       <section className="mt-8" aria-labelledby="partners-heading">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 id="partners-heading" className="font-serif text-xl font-semibold">Partners</h2>
+            <h2 id="partners-heading" className="text-lg font-semibold">Partners</h2>
             <p className="text-sm text-muted">Who put money in, their share, and what they have paid.</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -227,7 +228,7 @@ export default function PropertyDetailPage() {
       {/* Payments */}
       {partnerCount > 0 && (
         <section className="mt-8" aria-labelledby="payments-heading">
-          <h2 id="payments-heading" className="mb-4 font-serif text-xl font-semibold">
+          <h2 id="payments-heading" className="mb-4 text-lg font-semibold">
             Payments <span className="text-base font-normal text-muted">({payments.length})</span>
           </h2>
           {payments.length === 0 ? (
@@ -235,7 +236,8 @@ export default function PropertyDetailPage() {
           ) : (
             <Card>
               <Card.Content className="p-0">
-                <ul className="divide-y divide-separator">
+                {/* On a narrow list the amount goes under the name, so long names still fit. */}
+                <ul className="@container divide-y divide-separator">
                   <AnimatePresence initial={false}>
                     {payments.map((payment) => (
                       <motion.li
@@ -247,14 +249,18 @@ export default function PropertyDetailPage() {
                         className="flex items-center gap-3 px-1 py-3 sm:px-2"
                       >
                         <PersonAvatar person={payment.partner.person} size="sm" />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">{payment.partner.person.name}</p>
-                          <p className="truncate text-xs text-muted">
-                            {formatDate(payment.paid_on)}
-                            {payment.note && ` · ${payment.note}`}
+                        <div className="min-w-0 flex-1 @md:flex @md:items-center @md:gap-3">
+                          <div className="min-w-0 @md:flex-1">
+                            <p className="truncate text-sm font-medium">{payment.partner.person.name}</p>
+                            <p className="truncate text-xs text-muted">
+                              {formatDate(payment.paid_on)}
+                              {payment.note && ` · ${payment.note}`}
+                            </p>
+                          </div>
+                          <p className="mt-0.5 text-sm font-semibold text-success tabular-nums wrap-anywhere @md:mt-0 @md:shrink-0">
+                            +{formatMoney(payment.amount)}
                           </p>
                         </div>
-                        <p className="text-sm font-semibold text-success tabular-nums">+{formatMoney(payment.amount)}</p>
                         <Button
                           isIconOnly
                           size="sm"
@@ -276,7 +282,7 @@ export default function PropertyDetailPage() {
 
       {property.notes && (
         <section className="mt-8">
-          <h2 className="mb-3 font-serif text-xl font-semibold">Notes</h2>
+          <h2 className="mb-3 text-lg font-semibold">Notes</h2>
           <Card>
             <Card.Content>
               <p className="text-sm whitespace-pre-line">{property.notes}</p>
@@ -357,52 +363,61 @@ function PartnerRow({ partner, totalPrice, onAddPayment, onChangeShare, onOpenPr
   return (
     <Card>
       <Card.Content className="gap-4 lg:flex-row lg:items-center lg:gap-6">
-        <div className="flex min-w-0 items-center gap-3 lg:w-64 lg:shrink-0">
+        {/* The status sits next to the name at every size, so the amounts get the same
+            width in every row (a wider chip would otherwise change their layout). */}
+        <div className="flex min-w-0 items-center gap-3 lg:w-72 lg:shrink-0">
           <PersonAvatar person={partner.person} />
           <div className="min-w-0 flex-1">
             <button type="button" onClick={onOpenProfile} className="block max-w-full truncate text-left font-medium hover:text-accent hover:underline">
               {partner.person.name}
             </button>
             {partner.person.phone ? (
-              <a href={`tel:${partner.person.phone}`} className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-                <Phone className="size-3.5" aria-hidden="true" />
-                {partner.person.phone}
+              <a href={`tel:${partner.person.phone}`} className="inline-flex max-w-full items-center gap-1 text-sm text-muted hover:text-foreground">
+                <Phone className="size-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{partner.person.phone}</span>
               </a>
             ) : (
               <p className="text-sm text-muted">No phone</p>
             )}
           </div>
-          <div className="lg:hidden">
+          <div className="shrink-0">
             <StatusChip status={partner.status} />
           </div>
         </div>
 
-        <div className="grid flex-1 grid-cols-3 gap-3">
-          <Stat label="Share" value={formatMoney(partner.share_amount)} hint={`${percentOf(partner.share_amount, totalPrice)}% of price`} size="md" />
-          <Stat label="Paid" value={formatMoney(partner.paid_amount)} tone="success" size="md" />
-          <Stat
-            label={partner.extra_amount > 0 ? 'Extra paid' : 'Left'}
-            value={formatMoney(partner.extra_amount > 0 ? partner.extra_amount : partner.remaining_amount)}
-            tone={partner.remaining_amount > 0 ? 'warning' : 'success'}
-            size="md"
-          />
-          <ProgressBar
-            aria-label={`${partner.person.name} paid`}
-            value={Math.min(paidPercent, 100)}
-            size="sm"
-            color={partner.status === 'paid' ? 'success' : 'accent'}
-            className="col-span-3"
-          >
-            <ProgressBar.Track>
-              <ProgressBar.Fill />
-            </ProgressBar.Track>
-          </ProgressBar>
+        {/* One line per amount on a narrow card, three columns once there is room. */}
+        <div className="@container min-w-0 flex-1">
+          <div className="grid grid-cols-1 gap-2 @sm:grid-cols-3 @sm:gap-3">
+            <Stat
+              label="Share"
+              value={formatMoney(partner.share_amount)}
+              hint={`${percentOf(partner.share_amount, totalPrice)}% of price`}
+              size="md"
+              adapt="sm"
+            />
+            <Stat label="Paid" value={formatMoney(partner.paid_amount)} tone="success" size="md" adapt="sm" />
+            <Stat
+              label={partner.extra_amount > 0 ? 'Extra paid' : 'Left'}
+              value={formatMoney(partner.extra_amount > 0 ? partner.extra_amount : partner.remaining_amount)}
+              tone={partner.remaining_amount > 0 ? 'warning' : 'success'}
+              size="md"
+              adapt="sm"
+            />
+            <ProgressBar
+              aria-label={`${partner.person.name} paid`}
+              value={Math.min(paidPercent, 100)}
+              size="sm"
+              color={partner.status === 'paid' ? 'success' : 'accent'}
+              className="mt-1 @sm:col-span-3 @sm:mt-0"
+            >
+              <ProgressBar.Track>
+                <ProgressBar.Fill />
+              </ProgressBar.Track>
+            </ProgressBar>
+          </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 lg:w-auto lg:justify-end">
-          <div className="hidden lg:block">
-            <StatusChip status={partner.status} />
-          </div>
+        <div className="flex items-center gap-2 lg:shrink-0">
           <Button size="sm" onPress={onAddPayment} className="flex-1 lg:flex-none">
             <HandCoins className="size-4" aria-hidden="true" />
             Add payment

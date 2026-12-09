@@ -6,6 +6,7 @@ const rupees = new Intl.NumberFormat('en-PK', {
 })
 
 const plainNumber = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 0 })
+const upToTwoDecimals = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 })
 
 /** 1500000 -> "Rs 1,500,000" */
 export function formatMoney(amount) {
@@ -17,8 +18,9 @@ export function formatNumber(amount) {
   return plainNumber.format(amount ?? 0)
 }
 
+// 2.5 -> "2.5", 100003.25 -> "100,003.25"
 function trim(value) {
-  return Number(value.toFixed(2)).toString()
+  return upToTwoDecimals.format(value)
 }
 
 /** 1500000 -> "15 lakh", 25000000 -> "2.5 crore". Helps avoid counting zeros. */

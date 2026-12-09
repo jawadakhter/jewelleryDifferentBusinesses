@@ -108,11 +108,12 @@ function AddPartnerForm({ property, onDone }) {
         <Tabs selectedKey={mode} onSelectionChange={(key) => { setMode(key); setPickError('') }}>
           <Tabs.ListContainer>
             <Tabs.List aria-label="Who is the partner?">
-              <Tabs.Tab id="existing">
+              {/* Smaller text on the narrowest phones keeps both tabs on one line. */}
+              <Tabs.Tab id="existing" className="text-xs whitespace-nowrap min-[360px]:text-sm">
                 Choose person
                 <Tabs.Indicator />
               </Tabs.Tab>
-              <Tabs.Tab id="new">
+              <Tabs.Tab id="new" className="text-xs whitespace-nowrap min-[360px]:text-sm">
                 New person
                 <Tabs.Indicator />
               </Tabs.Tab>
@@ -127,7 +128,7 @@ function AddPartnerForm({ property, onDone }) {
                 <SearchField aria-label="Search people" value={search} onChange={setSearch}>
                   <SearchField.Group>
                     <SearchField.SearchIcon />
-                    <SearchField.Input placeholder="Search name, phone or CNIC" />
+                    <SearchField.Input placeholder="Name, phone or CNIC" />
                     <SearchField.ClearButton />
                   </SearchField.Group>
                 </SearchField>
@@ -299,7 +300,7 @@ function PaymentForm({ partner, onDone }) {
 
         <MoneyField label="Amount paid" name="amount" value={amount} onChange={setAmount} isRequired autoFocus />
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField name="paid_on" type="date" value={paidOn} onChange={setPaidOn} isRequired>
             <Label>Date</Label>
             <Input />

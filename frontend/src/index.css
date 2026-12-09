@@ -19,7 +19,7 @@
 }
 
 @theme {
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --color-espresso: #241c15;
   --color-gold: #b08d57;
   --color-gold-light: #d9b77e;
@@ -31,4 +31,18 @@ html {
 
 body {
   min-width: 320px;
+}
+
+/* Loading spinners fade in after a short wait, so quick loads do not flash a spinner. */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility appear-late {
+  animation: appear 0.2s ease-out 0.3s both;
 }

@@ -1,6 +1,7 @@
 // Small building blocks shared by all pages.
 import { Alert, Avatar, Button, Chip, Spinner, buttonVariants } from '@heroui/react'
 import { ArrowLeft, RefreshCw } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PAYMENT_STATUS } from '../lib/constants'
 import { initials } from '../lib/format'
@@ -37,7 +38,7 @@ export function PageHeader({ title, description, back, actions }) {
             {back.label}
           </Link>
         )}
-        <h1 className="font-serif text-2xl font-semibold text-balance sm:text-3xl">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance wrap-break-word sm:text-3xl">{title}</h1>
         {description && <div className="mt-1 text-sm text-muted">{description}</div>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
@@ -46,10 +47,25 @@ export function PageHeader({ title, description, back, actions }) {
 }
 
 export function PersonAvatar({ person, size = 'md', className }) {
+  const [failedSrc, setFailedSrc] = useState(null)
+  const src = person?.photo_url
+
   return (
     <Avatar size={size} color="accent" variant="soft" className={className}>
-      {person?.photo_url && <Avatar.Image src={person.photo_url} alt={person.name} />}
       <Avatar.Fallback>{initials(person?.name)}</Avatar.Fallback>
+      {/* A plain lazy <img> (Avatar.Image always downloads at once), so in a long list
+          only the photos on screen are downloaded. It fades in over the initials. */}
+      {src && failedSrc !== src && (
+        <img
+          src={src}
+          alt={person.name}
+          loading="lazy"
+          decoding="async"
+          onLoad={(event) => (event.currentTarget.dataset.loaded = 'true')}
+          onError={() => setFailedSrc(src)}
+          className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-200 data-loaded:opacity-100 motion-reduce:transition-none"
+        />
+      )}
     </Avatar>
   )
 }
@@ -69,7 +85,7 @@ export function EmptyState({ icon: Icon, title, description, action }) {
       <span className="mb-4 grid size-12 place-items-center rounded-full bg-accent-soft text-accent">
         <Icon className="size-6" aria-hidden="true" />
       </span>
-      <h2 className="font-serif text-lg font-semibold">{title}</h2>
+      <h2 className="text-base font-semibold">{title}</h2>
       {description && <p className="mt-1 max-w-sm text-sm text-balance text-muted">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -78,7 +94,7 @@ export function EmptyState({ icon: Icon, title, description, action }) {
 
 export function LoadingState({ label = 'Loading…' }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 py-20 text-sm text-muted" role="status">
+    <div className="flex flex-col items-center justify-center gap-3 py-20 text-sm text-muted appear-late" role="status">
       <Spinner />
       {label}
     </div>
@@ -105,21 +121,36 @@ export function ErrorState({ error, onRetry }) {
   )
 }
 
-/** Label + value pair used in summary cards. */
-export function Stat({ label, value, hint, tone = 'default', size = 'lg', className = '' }) {
-  const tones = {
-    default: 'text-foreground',
-    success: 'text-success',
-    warning: 'text-warning',
-    danger: 'text-danger',
-    accent: 'text-accent',
-  }
-  const sizes = { md: 'text-sm sm:text-base', lg: 'text-lg sm:text-xl' }
+const STAT_TONES = {
+  default: 'text-foreground',
+  success: 'text-success',
+  warning: 'text-warning',
+  danger: 'text-danger',
+  accent: 'text-accent',
+}
+const STAT_SIZES = { md: 'text-sm sm:text-base', lg: 'text-base sm:text-xl', xl: 'text-lg sm:text-xl' }
+
+// For `adapt`: label and value side by side while the nearest @container is narrower
+// than the given size, stacked from that size on. Written out in full for Tailwind.
+const STAT_ADAPT = {
+  xs: { root: 'flex items-baseline justify-between gap-x-4 @xs:block', value: 'text-right @xs:mt-1 @xs:text-left' },
+  sm: { root: 'flex items-baseline justify-between gap-x-4 @sm:block', value: 'text-right @sm:mt-1 @sm:text-left' },
+}
+
+/**
+ * Label + value pair used in summary cards. Amounts are never cut off with "…": a
+ * value that does not fit wraps. Pass `adapt` (with an `@container` around the grid)
+ * to put label and value on one line when the card is narrow.
+ */
+export function Stat({ label, value, hint, tone = 'default', size = 'lg', adapt, className = '' }) {
+  const layout = STAT_ADAPT[adapt]
   return (
-    <div className={`min-w-0 ${className}`}>
-      <p className="text-xs font-medium tracking-wide text-muted uppercase">{label}</p>
-      <p className={`mt-1 truncate font-semibold tabular-nums ${sizes[size]} ${tones[tone]}`}>{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
+    <div className={`min-w-0 ${layout?.root ?? ''} ${className}`}>
+      <p className="shrink-0 text-xs font-medium tracking-wide text-muted uppercase">{label}</p>
+      <div className={`min-w-0 ${layout?.value ?? 'mt-1'}`}>
+        <p className={`font-semibold tabular-nums wrap-anywhere ${STAT_SIZES[size]} ${STAT_TONES[tone]}`}>{value}</p>
+        {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
+      </div>
     </div>
   )
 }

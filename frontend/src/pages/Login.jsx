@@ -33,7 +33,7 @@ export default function Login() {
   }
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+    <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <aside className="relative hidden items-center justify-center overflow-hidden bg-espresso p-12 lg:flex" aria-hidden="true">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(176_141_87/0.35),transparent_55%),radial-gradient(circle_at_80%_90%,rgb(176_141_87/0.18),transparent_50%)]" />
         <motion.div
@@ -45,8 +45,8 @@ export default function Login() {
           <span className="text-gold-light">
             <BrandMark size={56} />
           </span>
-          <p className="mt-5 font-serif text-4xl leading-tight text-[#f3e9da]">Jewellery Business Portal</p>
-          <p className="mt-3 text-lg text-[#cbbba5]">One login for all your jewellery businesses.</p>
+          <p className="mt-6 text-4xl leading-tight font-semibold tracking-tight text-[#f3e9da]">Business Portal</p>
+          <p className="mt-3 text-lg text-[#cbbba5]">One login for all your businesses.</p>
         </motion.div>
       </aside>
 
@@ -61,7 +61,7 @@ export default function Login() {
             <span className="mb-4 inline-flex text-gold lg:hidden">
               <BrandMark size={44} />
             </span>
-            <h1 className="font-serif text-3xl font-semibold">Sign in</h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Sign in</h1>
             <p className="mt-1.5 text-sm text-muted">Enter your email and password to continue.</p>
           </div>
 

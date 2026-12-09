@@ -105,14 +105,14 @@ export default function Dashboard() {
       <motion.div variants={item} initial="hidden" animate="show" className="mt-4">
         <Card>
           <Card.Header>
-            <Card.Title className="font-serif text-lg">Money</Card.Title>
+            <Card.Title className="text-base font-semibold">Money</Card.Title>
             <Card.Description>All properties together.</Card.Description>
           </Card.Header>
           <Card.Content className="gap-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Stat label="Total value" value={formatMoney(totals.value)} hint={formatInWords(totals.value)} />
-              <Stat label="Collected" value={formatMoney(totals.collected)} hint={formatInWords(totals.collected)} tone="success" />
-              <Stat label="Still due" value={formatMoney(totals.pending)} hint={formatInWords(totals.pending)} tone={totals.pending > 0 ? 'warning' : 'success'} />
+              <Stat size="xl" label="Total value" value={formatMoney(totals.value)} hint={formatInWords(totals.value)} />
+              <Stat size="xl" label="Collected" value={formatMoney(totals.collected)} hint={formatInWords(totals.collected)} tone="success" />
+              <Stat size="xl" label="Still due" value={formatMoney(totals.pending)} hint={formatInWords(totals.pending)} tone={totals.pending > 0 ? 'warning' : 'success'} />
             </div>
             <ProgressBar aria-label="Money collected" value={collectedPercent} color="success">
               <div className="mb-1.5 flex justify-between text-xs text-muted">
@@ -132,11 +132,11 @@ export default function Dashboard() {
         </Card>
       </motion.div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <motion.div variants={item} initial="hidden" animate="show">
           <Card className="h-full">
             <Card.Header>
-              <Card.Title className="font-serif text-lg">Still has to pay</Card.Title>
+              <Card.Title className="text-base font-semibold">Still has to pay</Card.Title>
               <Card.Description>Partners with the most money left to pay.</Card.Description>
             </Card.Header>
             <Card.Content>
@@ -168,7 +168,7 @@ export default function Dashboard() {
         <motion.div variants={item} initial="hidden" animate="show">
           <Card className="h-full">
             <Card.Header>
-              <Card.Title className="font-serif text-lg">Latest payments</Card.Title>
+              <Card.Title className="text-base font-semibold">Latest payments</Card.Title>
               <Card.Description>The last money that came in.</Card.Description>
             </Card.Header>
             <Card.Content>
