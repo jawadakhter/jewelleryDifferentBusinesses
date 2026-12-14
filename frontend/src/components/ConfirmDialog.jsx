@@ -19,16 +19,16 @@ export default function ConfirmDialog({
   return (
     <AlertDialog.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
       <AlertDialog.Container>
-        <AlertDialog.Dialog className="sm:max-w-[420px]">
+        <AlertDialog.Dialog className="sm:max-w-md">
           <AlertDialog.Header>
             <AlertDialog.Icon status={tone} />
             <AlertDialog.Heading>{title}</AlertDialog.Heading>
           </AlertDialog.Header>
           <AlertDialog.Body>
-            <div className="space-y-2 text-sm text-muted">{children}</div>
+            <div className="space-y-2 text-base text-foreground">{children}</div>
           </AlertDialog.Body>
-          <AlertDialog.Footer>
-            <Button slot="close" variant="tertiary" isDisabled={isPending}>
+          <AlertDialog.Footer className="flex-col-reverse items-stretch *:w-full sm:flex-row sm:items-center sm:*:w-auto">
+            <Button slot="close" variant="outline" isDisabled={isPending}>
               {onConfirm ? 'Cancel' : 'OK'}
             </Button>
             {onConfirm && (

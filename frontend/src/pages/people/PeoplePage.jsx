@@ -65,10 +65,10 @@ export default function PeoplePage() {
     <>
       {header}
 
-      <SearchField aria-label="Search people" value={search} onChange={setSearch} className="mb-5 sm:max-w-sm">
+      <SearchField aria-label="Search people" value={search} onChange={setSearch} className="mb-5 sm:max-w-md">
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input placeholder="Search name, phone or CNIC" />
+          <SearchField.Input placeholder="Name, phone or CNIC" />
           <SearchField.ClearButton />
         </SearchField.Group>
       </SearchField>
@@ -76,7 +76,7 @@ export default function PeoplePage() {
       {shown.length === 0 ? (
         <EmptyState icon={SearchX} title="No one found" description="Try another name, phone number or CNIC." />
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 page-lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 page-sm:grid-cols-2 page-lg:grid-cols-3">
           <AnimatePresence initial={false}>
             {shown.map((person, index) => (
               <motion.div
@@ -96,18 +96,18 @@ export default function PeoplePage() {
                     <Card.Content className="flex-row items-center gap-3">
                       <PersonAvatar person={person} size="lg" />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium">{person.name}</p>
-                        <p className="flex items-center gap-1 truncate text-sm text-muted">
-                          <Phone className="size-3.5 shrink-0" aria-hidden="true" />
+                        <p className="truncate text-lg font-semibold">{person.name}</p>
+                        <p className="flex items-center gap-1.5 truncate text-base text-muted">
+                          <Phone className="size-4 shrink-0" aria-hidden="true" />
                           {person.phone || 'No phone'}
                         </p>
-                        <p className="flex items-center gap-1 truncate text-sm text-muted">
-                          <IdCard className="size-3.5 shrink-0" aria-hidden="true" />
+                        <p className="flex items-center gap-1.5 truncate text-base text-muted">
+                          <IdCard className="size-4 shrink-0" aria-hidden="true" />
                           {person.cnic || 'No CNIC'}
                         </p>
                       </div>
                     </Card.Content>
-                    <Card.Footer className="justify-between border-t border-separator pt-3 text-xs">
+                    <Card.Footer className="justify-between gap-3 border-t border-separator pt-3 text-sm">
                       <span className="text-muted">
                         {person.properties_count} {person.properties_count === 1 ? 'property' : 'properties'}
                       </span>

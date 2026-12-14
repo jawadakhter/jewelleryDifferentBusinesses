@@ -24,12 +24,13 @@ npm run lint
 - `src/lib/format.js`: money (`Rs 1,500,000`), lakh and crore, dates, CNIC format.
 - `src/lib/image.js`: shrinks photos in the browser before upload.
 - `src/lib/constants.js`: property types and payment status labels.
+- `src/lib/toast.js`: pop-up messages (`toast.success`, `toast.danger`) that stay on screen longer than HeroUI's 4 seconds. Import `toast` from here, not from HeroUI.
 - `src/auth/`: `AuthProvider` (login, logout, loads the user on refresh) and the `useAuth()` hook.
 - `src/components/`
-  - `AppLayout.jsx`: the sidebar (brand, page links, account menu), the toast messages, and the page area. From 1024px (`lg`) the sidebar stays on screen; narrower screens get a top bar whose menu button slides the same sidebar in (HeroUI `Drawer`). It is loaded on demand, so the login screen does not download it.
-    The page area is a CSS container named `page`. In signed-in pages use `page-md:` and `page-lg:` (defined in `index.css`) instead of `md:` and `lg:`, so layouts follow the width left beside the sidebar, not the screen width.
+  - `AppLayout.jsx`: the sidebar (brand, page links, who is signed in, Log out button), the toast messages, and the page area. From 1024px (`lg`) the sidebar stays on screen; narrower screens get a top bar whose **Menu** button slides the same sidebar in (HeroUI `Drawer`). It is loaded on demand, so the login screen does not download it.
+    The page area is a CSS container named `page`, as wide as the screen allows (no narrow centre column). In signed-in pages use `page-sm:`, `page-md:` and `page-lg:` (defined in `index.css`) instead of `sm:`, `md:` and `lg:`, so layouts follow the width left beside the sidebar, not the screen width.
   - `RouteGuards.jsx`: pages only for logged-in users, or only for guests.
-  - `ui.jsx`: small shared pieces (page header, stats, status chip, avatar, empty, loading and error states). Use its `CardTitle` instead of `Card.Title`: it is an `<h2>`, the right level under a page's `<h1>`.
+  - `ui.jsx`: small shared pieces (page header, stats, status chip, avatar, empty, loading and error states, and `FormActions`, the Save and Cancel row under a form). Use its `CardTitle` instead of `Card.Title`: it is an `<h2>`, the right level under a page's `<h1>`.
   - `MoneyField.jsx`: amount input with commas and a "15 lakh" hint.
   - `ImagePicker.jsx`: photo picker with preview.
   - `ConfirmDialog.jsx`: confirmation dialog.
@@ -38,9 +39,19 @@ npm run lint
   - `Login.jsx` and `Dashboard.jsx`.
   - `properties/`: list, add/edit form, detail page, and the partner and payment dialogs.
   - `people/`: list, add/edit form with photos, detail page.
-- `src/index.css`: Tailwind, the HeroUI styles the app uses, the colour theme, and the Poppins font setting. Only the HeroUI components in use are imported; when you use a new one, add its stylesheet to the list there. The status colours (paid, partly paid, not paid) are darker than HeroUI's so text in them stays readable (at least 4.5:1 contrast).
+- `src/index.css`: Tailwind, the HeroUI styles the app uses, the colour theme, the sizes for older users, and the Poppins font setting. Only the HeroUI components in use are imported; when you use a new one, add its stylesheet to the list there. The status colours (paid, partly paid, not paid) are darker than HeroUI's so text in them stays readable (at least 4.5:1 contrast).
 - `vite.config.js`: puts React and the router in their own cached file, preloads the Poppins files the first screen needs, and adds a `preconnect` to the API server when it is on another address.
 
 Cards that show amounts use Tailwind container queries (`@container`). When a card is narrow, each amount goes on its own line instead of being cut off.
+
+## Made for older users
+
+Most people who use the portal are over 50 (see the main README). Keep new screens in line with this:
+
+- **Size.** The root font size is 112.5% (`index.css`), so 1rem is 18px and everything sized in rem is 12.5% bigger. Use `text-base` for normal text and `text-sm` for secondary text; `text-xs` (about 14.5px here) only for small labels such as counts. HeroUI's labels, inputs, buttons, tabs, menu items and dialog text are made bigger in `index.css` (the `@layer components` block).
+- **Fields.** HeroUI's field theme is overridden: a 2px dark border (`--field-border`), bronze while focused, red when invalid. Placeholders are lighter than typed text so an example is not mistaken for a value.
+- **Buttons.** At least 45px tall (`size="sm"`), 49px normally, 54px for `size="lg"`. Write the action in words next to an icon; an icon-only button needs an `aria-label` and should be rare. Use `variant="outline"` for Cancel and other second choices: every button variant has a visible edge.
+- **Forms.** Do not put a form in a narrow `max-w-*` column. Use the page width with a grid: `grid grid-cols-1 page-sm:grid-cols-2 page-lg:grid-cols-3`, and end the form with `<FormActions>` (Save first, then Cancel).
+- **Messages.** Import `toast` from `src/lib/toast.js`, not from HeroUI, so messages stay long enough to read.
 
 See the [main README](../README.md) for the full setup.

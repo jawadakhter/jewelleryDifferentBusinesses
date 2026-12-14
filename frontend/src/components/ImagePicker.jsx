@@ -22,14 +22,14 @@ export default function ImagePicker({ label, hint, shape = 'square', currentUrl,
 
   return (
     <div className="min-w-0">
-      <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium">
+      <label htmlFor={inputId} className="mb-2 block text-base font-medium">
         {label}
       </label>
 
       <div
-        className={`relative overflow-hidden rounded-xl border bg-surface ${
+        className={`relative overflow-hidden rounded-xl border-2 bg-surface ${
           shape === 'card' ? 'aspect-[1.586]' : 'aspect-square'
-        } ${error ? 'border-danger' : shown ? 'border-border' : 'border-dashed border-border'}`}
+        } ${error ? 'border-danger' : shown ? 'border-border' : 'border-dashed border-field-border'}`}
       >
         {shown ? (
           <img src={shown} alt={label} className="size-full object-cover" />
@@ -37,27 +37,27 @@ export default function ImagePicker({ label, hint, shape = 'square', currentUrl,
           <button
             type="button"
             onClick={openPicker}
-            className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-muted transition-colors hover:bg-default/60 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none focus-visible:ring-inset"
+            className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-muted transition-colors hover:bg-default/60 focus-visible:ring-4 focus-visible:ring-focus focus-visible:outline-none focus-visible:ring-inset"
           >
-            <ImagePlus className="size-6" aria-hidden="true" />
-            <span className="text-sm font-medium text-foreground">Add photo</span>
-            {hint && <span className="text-xs">{hint}</span>}
+            <ImagePlus className="size-7" aria-hidden="true" />
+            <span className="text-base font-semibold text-foreground">Add photo</span>
+            {hint && <span className="text-sm">{hint}</span>}
           </button>
         )}
       </div>
 
       {shown && (
-        <div className="mt-2 flex gap-2">
-          <Button size="sm" variant="secondary" onPress={openPicker}>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onPress={openPicker}>
             Change
           </Button>
-          <Button size="sm" variant="ghost" onPress={onRemove}>
+          <Button size="sm" variant="outline" onPress={onRemove}>
             Remove
           </Button>
         </div>
       )}
 
-      {error && <p className="mt-1.5 text-sm text-danger">{error}</p>}
+      {error && <p className="mt-1.5 text-sm font-medium text-danger">{error}</p>}
 
       <input
         ref={inputRef}

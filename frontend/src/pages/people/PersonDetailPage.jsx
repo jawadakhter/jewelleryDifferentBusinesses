@@ -1,4 +1,4 @@
-import { Button, Card, Modal, ProgressBar, toast } from '@heroui/react'
+import { Button, Card, Modal, ProgressBar } from '@heroui/react'
 import { motion } from 'framer-motion'
 import { Building2, CalendarDays, ChevronRight, IdCard, ImageOff, Maximize2, Pencil, Phone, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -9,6 +9,7 @@ import { api } from '../../lib/api'
 import { propertyType } from '../../lib/constants'
 import { formatDate, formatMoney, percentOf } from '../../lib/format'
 import { keys, useApiMutation, usePerson } from '../../lib/queries'
+import { toast } from '../../lib/toast'
 
 export default function PersonDetailPage() {
   const { id } = useParams()
@@ -70,13 +71,13 @@ export default function PersonDetailPage() {
             ) : (
               <PersonAvatar person={person} className="size-24 shrink-0 text-2xl" />
             )}
-            <dl className="w-full space-y-3 text-sm">
+            <dl className="w-full space-y-3 text-base">
               <div className="flex items-center justify-center gap-2 sm:justify-start page-lg:justify-center">
                 <dt className="sr-only">Phone</dt>
-                <Phone className="size-4 text-muted" aria-hidden="true" />
+                <Phone className="size-5 shrink-0 text-muted" aria-hidden="true" />
                 <dd>
                   {person.phone ? (
-                    <a href={`tel:${person.phone}`} className="font-medium text-accent hover:underline">
+                    <a href={`tel:${person.phone}`} className="font-medium text-link underline underline-offset-4 hover:text-foreground">
                       {person.phone}
                     </a>
                   ) : (
@@ -86,12 +87,12 @@ export default function PersonDetailPage() {
               </div>
               <div className="flex items-center justify-center gap-2 sm:justify-start page-lg:justify-center">
                 <dt className="sr-only">CNIC</dt>
-                <IdCard className="size-4 text-muted" aria-hidden="true" />
+                <IdCard className="size-5 shrink-0 text-muted" aria-hidden="true" />
                 <dd className={person.cnic ? 'font-medium tabular-nums' : 'text-muted'}>{person.cnic || 'No CNIC added'}</dd>
               </div>
               <div className="flex items-center justify-center gap-2 sm:justify-start page-lg:justify-center">
                 <dt className="sr-only">Added on</dt>
-                <CalendarDays className="size-4 text-muted" aria-hidden="true" />
+                <CalendarDays className="size-5 shrink-0 text-muted" aria-hidden="true" />
                 <dd className="text-muted">Added {formatDate(person.created_at)}</dd>
               </div>
             </dl>
@@ -101,7 +102,7 @@ export default function PersonDetailPage() {
         {/* CNIC photos */}
         <Card>
           <Card.Header>
-            <CardTitle className="text-base font-semibold">CNIC photos</CardTitle>
+            <CardTitle className="text-lg font-semibold">CNIC photos</CardTitle>
           </Card.Header>
           <Card.Content>
             <div className="grid grid-cols-2 gap-3">
@@ -121,14 +122,14 @@ export default function PersonDetailPage() {
                       decoding="async"
                       className="size-full object-cover transition-transform group-hover:scale-105"
                     />
-                    <span className="absolute right-2 bottom-2 grid size-7 place-items-center rounded-full bg-black/50 text-white">
-                      <Maximize2 className="size-3.5" aria-hidden="true" />
+                    <span className="absolute right-2 bottom-2 grid size-9 place-items-center rounded-full bg-black/60 text-white">
+                      <Maximize2 className="size-4" aria-hidden="true" />
                     </span>
                   </button>
                 ) : (
                   <div
                     key={photo.label}
-                    className="flex aspect-[1.586] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-center text-xs text-muted"
+                    className="flex aspect-[1.586] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border p-2 text-center text-sm text-muted"
                   >
                     <ImageOff className="size-5" aria-hidden="true" />
                     {photo.label} not added
@@ -137,7 +138,7 @@ export default function PersonDetailPage() {
               )}
             </div>
             {(!person.cnic_front_url || !person.cnic_back_url) && (
-              <Link to={`/people/${id}/edit`} className="mt-3 self-start text-sm font-medium text-accent hover:underline">
+              <Link to={`/people/${id}/edit`} className="mt-3 self-start text-base font-medium text-link underline underline-offset-4 hover:text-foreground">
                 Add CNIC photos
               </Link>
             )}
@@ -164,7 +165,7 @@ export default function PersonDetailPage() {
 
       {/* Properties this person is in */}
       <section className="mt-8" aria-labelledby="person-properties">
-        <h2 id="person-properties" className="mb-4 text-lg font-semibold">
+        <h2 id="person-properties" className="mb-4 text-xl font-semibold">
           Properties
         </h2>
         {!isPartner ? (
@@ -185,15 +186,15 @@ export default function PersonDetailPage() {
                     to={`/properties/${partnership.property_id}`}
                     className="group block rounded-3xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                   >
-                    <Card className="transition-shadow group-hover:shadow-md">
-                      <Card.Content className="gap-4 page-lg:flex-row page-lg:items-center">
-                        <div className="flex min-w-0 items-center gap-3 page-lg:w-72 page-lg:shrink-0">
+                    <Card className="@container transition-shadow group-hover:shadow-md">
+                      <Card.Content className="gap-4 @3xl:flex-row @3xl:items-center">
+                        <div className="flex min-w-0 items-center gap-3 @3xl:w-80 @3xl:shrink-0">
                           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
                             <type.icon className="size-5" aria-hidden="true" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-medium">{partnership.property.title}</p>
-                            <p className="truncate text-sm text-muted">{partnership.property.location || type.label}</p>
+                            <p className="truncate text-lg font-semibold">{partnership.property.title}</p>
+                            <p className="truncate text-base text-muted">{partnership.property.location || type.label}</p>
                           </div>
                           <div className="shrink-0">
                             <StatusChip status={partnership.status} />
@@ -224,7 +225,7 @@ export default function PersonDetailPage() {
                             </ProgressBar>
                           </div>
                         </div>
-                        <ChevronRight className="hidden size-4 shrink-0 text-muted page-lg:block" aria-hidden="true" />
+                        <ChevronRight className="hidden size-5 shrink-0 text-muted @3xl:block" aria-hidden="true" />
                       </Card.Content>
                     </Card>
                   </Link>

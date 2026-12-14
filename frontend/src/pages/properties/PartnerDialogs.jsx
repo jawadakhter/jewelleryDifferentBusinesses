@@ -1,4 +1,4 @@
-import { Button, FieldError, Form, Input, Label, Modal, SearchField, Tabs, TextField, toast } from '@heroui/react'
+import { Button, FieldError, Form, Input, Label, Modal, SearchField, Tabs, TextField } from '@heroui/react'
 import { Check, HandCoins, Save, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import MoneyField from '../../components/MoneyField'
@@ -6,13 +6,14 @@ import { LoadingState, PendingButton, PersonAvatar } from '../../components/ui'
 import { api } from '../../lib/api'
 import { formatMoney, todayISO } from '../../lib/format'
 import { useApiMutation, usePeople } from '../../lib/queries'
+import { toast } from '../../lib/toast'
 
 /** Modal shell shared by the dialogs below. Content is unmounted when closed, so forms start fresh. */
 function FormModal({ isOpen, onOpenChange, title, children }) {
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
       <Modal.Container placement="auto" scroll="inside">
-        <Modal.Dialog className="sm:max-w-lg">
+        <Modal.Dialog className="sm:max-w-xl">
           <Modal.CloseTrigger />
           <Modal.Header>
             <Modal.Heading>{title}</Modal.Heading>
@@ -25,9 +26,10 @@ function FormModal({ isOpen, onOpenChange, title, children }) {
 }
 
 function FormFooter({ onCancel, isPending, icon, label }) {
+  // On a phone the buttons are full width, one above the other, the main one on top.
   return (
-    <Modal.Footer>
-      <Button variant="tertiary" onPress={onCancel} isDisabled={isPending}>
+    <Modal.Footer className="flex-col-reverse items-stretch *:w-full sm:flex-row sm:items-center sm:*:w-auto">
+      <Button variant="outline" onPress={onCancel} isDisabled={isPending}>
         Cancel
       </Button>
       <PendingButton type="submit" isPending={isPending} icon={icon}>
@@ -107,13 +109,14 @@ function AddPartnerForm({ property, onDone }) {
       <Modal.Body className="flex flex-col gap-5">
         <Tabs selectedKey={mode} onSelectionChange={(key) => { setMode(key); setPickError('') }}>
           <Tabs.ListContainer>
-            <Tabs.List aria-label="Who is the partner?">
-              {/* Smaller text on the narrowest phones keeps both tabs on one line. */}
-              <Tabs.Tab id="existing" className="text-xs whitespace-nowrap min-[360px]:text-sm">
+            {/* Two equal halves that always fit: on the narrowest phones a label goes onto two
+                lines instead of being pushed out of sight. */}
+            <Tabs.List aria-label="Who is the partner?" className="grid w-full grid-cols-2">
+              <Tabs.Tab id="existing" className="h-auto min-h-10 px-2 py-1 leading-snug">
                 Choose person
                 <Tabs.Indicator />
               </Tabs.Tab>
-              <Tabs.Tab id="new" className="text-xs whitespace-nowrap min-[360px]:text-sm">
+              <Tabs.Tab id="new" className="h-auto min-h-10 px-2 py-1 leading-snug">
                 New person
                 <Tabs.Indicator />
               </Tabs.Tab>
@@ -133,9 +136,9 @@ function AddPartnerForm({ property, onDone }) {
                   </SearchField.Group>
                 </SearchField>
 
-                <div className="max-h-64 overflow-y-auto rounded-2xl border border-border" role="listbox" aria-label="People">
+                <div className="max-h-72 overflow-y-auto rounded-2xl border-2 border-border" role="listbox" aria-label="People">
                   {choices.length === 0 ? (
-                    <p className="p-5 text-center text-sm text-muted">
+                    <p className="p-5 text-center text-base text-muted">
                       {people?.length ? 'No one found. Use “New person” to add them.' : 'No people yet. Use “New person” to add one.'}
                     </p>
                   ) : (
@@ -151,24 +154,24 @@ function AddPartnerForm({ property, onDone }) {
                             setPersonId(person.id)
                             setPickError('')
                           }}
-                          className={`flex w-full items-center gap-3 border-b border-separator px-3 py-2.5 text-left last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset ${
+                          className={`flex min-h-14 w-full items-center gap-3 border-b border-separator px-3 py-2.5 text-left last:border-b-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-focus focus-visible:ring-inset ${
                             selected ? 'bg-accent-soft' : 'hover:bg-default/50'
                           }`}
                         >
                           <PersonAvatar person={person} size="sm" />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-medium">{person.name}</span>
-                            <span className="block truncate text-xs text-muted">
+                            <span className="block truncate text-base font-medium">{person.name}</span>
+                            <span className="block truncate text-sm text-muted">
                               {[person.phone, person.cnic].filter(Boolean).join(' · ') || 'No phone or CNIC'}
                             </span>
                           </span>
-                          {selected && <Check className="size-4 text-accent" aria-hidden="true" />}
+                          {selected && <Check className="size-6 shrink-0 text-accent" aria-hidden="true" />}
                         </button>
                       )
                     })
                   )}
                 </div>
-                {pickError && <p className="text-sm text-danger">{pickError}</p>}
+                {pickError && <p className="text-sm font-medium text-danger">{pickError}</p>}
               </div>
             )}
           </Tabs.Panel>
@@ -184,14 +187,14 @@ function AddPartnerForm({ property, onDone }) {
               <Input placeholder="0300-1234567 (optional)" />
               <FieldError />
             </TextField>
-            <p className="text-xs text-muted">Photo and CNIC can be added later from the People page.</p>
+            <p className="text-sm text-muted">Photo and CNIC can be added later from the People page.</p>
           </Tabs.Panel>
         </Tabs>
 
         <div className="flex flex-col gap-2">
           <MoneyField label="Share (amount this person will pay)" name="share_amount" value={share} onChange={setShare} isRequired />
           {unassigned > 0 && share !== unassigned && (
-            <button type="button" className="self-start text-xs font-medium text-accent hover:underline" onClick={() => setShare(unassigned)}>
+            <button type="button" className="min-h-10 self-start rounded text-sm font-medium text-link underline underline-offset-4 outline-none hover:text-foreground focus-visible:status-focused" onClick={() => setShare(unassigned)}>
               Use the unassigned {formatMoney(unassigned)}
             </button>
           )}
@@ -239,8 +242,8 @@ function ShareForm({ partner, onDone }) {
         <div className="flex items-center gap-3">
           <PersonAvatar person={partner.person} />
           <div>
-            <p className="font-medium">{partner.person.name}</p>
-            <p className="text-sm text-muted">Paid so far: {formatMoney(partner.paid_amount)}</p>
+            <p className="text-lg font-semibold">{partner.person.name}</p>
+            <p className="text-base text-muted">Paid so far: {formatMoney(partner.paid_amount)}</p>
           </div>
         </div>
         <MoneyField label="Share (amount this person will pay)" name="share_amount" value={share} onChange={setShare} isRequired autoFocus />
@@ -287,12 +290,12 @@ function PaymentForm({ partner, onDone }) {
       <Modal.Body className="flex flex-col gap-4">
         <div className="flex items-center gap-3 rounded-2xl bg-default/60 p-3">
           <PersonAvatar person={partner.person} />
-          <div className="min-w-0 text-sm">
-            <p className="truncate font-medium">{partner.person.name}</p>
+          <div className="min-w-0 text-base">
+            <p className="truncate text-lg font-semibold">{partner.person.name}</p>
             <p className="text-muted">
               Share {formatMoney(partner.share_amount)} · Paid {formatMoney(partner.paid_amount)}
             </p>
-            <p className={partner.remaining_amount > 0 ? 'text-warning' : 'text-success'}>
+            <p className={`font-medium ${partner.remaining_amount > 0 ? 'text-warning' : 'text-success'}`}>
               {partner.remaining_amount > 0 ? `Left to pay: ${formatMoney(partner.remaining_amount)}` : 'Share fully paid'}
             </p>
           </div>

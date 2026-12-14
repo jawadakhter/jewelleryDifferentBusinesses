@@ -1,13 +1,14 @@
-import { Card, Description, FieldError, Form, Input, Label, TextField, toast } from '@heroui/react'
+import { Card, Description, FieldError, Form, Input, Label, TextField } from '@heroui/react'
 import { Save } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import ImagePicker from '../../components/ImagePicker'
-import { CardTitle, ErrorState, LinkButton, LoadingState, PageHeader, PendingButton } from '../../components/ui'
+import { CardTitle, ErrorState, FormActions, LinkButton, LoadingState, PageHeader, PendingButton } from '../../components/ui'
 import { api } from '../../lib/api'
 import { formatCnic } from '../../lib/format'
 import { shrinkImage } from '../../lib/image'
 import { useApiMutation, usePerson } from '../../lib/queries'
+import { toast } from '../../lib/toast'
 
 const IMAGE_FIELDS = [
   // Shown at most a few hundred pixels wide, so 640px is plenty and keeps lists light.
@@ -85,26 +86,34 @@ function PersonForm({ person }) {
   const backTo = isEdit ? `/people/${person.id}` : '/people'
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <>
       <PageHeader
         title={isEdit ? 'Edit person' : 'Add person'}
         description={isEdit ? person.name : 'Only the name is required. Everything else can be added later.'}
         back={{ to: backTo, label: isEdit ? 'Back to person' : 'People' }}
       />
 
-      <Form onSubmit={handleSubmit} validationErrors={errors} className="flex flex-col gap-4">
+      {/* Uses the whole width of the page, like the property form. */}
+      <Form onSubmit={handleSubmit} validationErrors={errors} className="flex flex-col gap-5">
         <Card>
           <Card.Header>
-            <CardTitle className="text-base font-semibold">Details</CardTitle>
+            <CardTitle className="text-lg font-semibold">Details</CardTitle>
           </Card.Header>
-          <Card.Content className="gap-5">
-            <TextField name="name" value={name} onChange={setName} isRequired autoFocus={!isEdit}>
-              <Label>Full name</Label>
-              <Input placeholder="e.g. Ahmed Raza" autoComplete="off" />
-              <FieldError />
-            </TextField>
+          <Card.Content>
+            <div className="grid grid-cols-1 gap-6 page-sm:grid-cols-2 page-lg:grid-cols-3">
+              <TextField
+                name="name"
+                value={name}
+                onChange={setName}
+                isRequired
+                autoFocus={!isEdit}
+                className="page-sm:col-span-2 page-lg:col-span-1"
+              >
+                <Label>Full name</Label>
+                <Input placeholder="e.g. Ahmed Raza" autoComplete="off" />
+                <FieldError />
+              </TextField>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <TextField name="phone" type="tel" value={phone} onChange={setPhone}>
                 <Label>Phone</Label>
                 <Input placeholder="0300-1234567" inputMode="tel" autoComplete="off" />
@@ -123,13 +132,14 @@ function PersonForm({ person }) {
 
         <Card>
           <Card.Header>
-            <CardTitle className="text-base font-semibold">Photos</CardTitle>
+            <CardTitle className="text-lg font-semibold">Photos</CardTitle>
             <Card.Description>All optional. Big phone photos are made smaller before upload.</Card.Description>
           </Card.Header>
           <Card.Content>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1.4fr)]">
+            {/* Narrow pages: the face photo on its own row, the two card photos side by side under it. */}
+            <div className="grid grid-cols-2 gap-4 page-md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1.4fr)] page-md:gap-6">
               {IMAGE_FIELDS.map((field) => (
-                <div key={field.key} className={field.key === 'photo' ? 'col-span-2 max-w-48 sm:col-span-1 sm:max-w-none' : ''}>
+                <div key={field.key} className={field.key === 'photo' ? 'col-span-2 max-w-56 page-md:col-span-1 page-md:max-w-none' : ''}>
                   <ImagePicker
                     label={field.label}
                     hint={field.hint}
@@ -147,15 +157,15 @@ function PersonForm({ person }) {
           </Card.Content>
         </Card>
 
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <LinkButton to={backTo} variant="tertiary" className="w-full sm:w-auto">
-            Cancel
-          </LinkButton>
-          <PendingButton type="submit" isPending={save.isPending} icon={<Save className="size-4" aria-hidden="true" />} className="w-full sm:w-auto">
+        <FormActions divided={false}>
+          <PendingButton type="submit" size="lg" isPending={save.isPending} icon={<Save className="size-5" aria-hidden="true" />}>
             {isEdit ? 'Save changes' : 'Save person'}
           </PendingButton>
-        </div>
+          <LinkButton to={backTo} variant="outline" size="lg">
+            Cancel
+          </LinkButton>
+        </FormActions>
       </Form>
-    </div>
+    </>
   )
 }

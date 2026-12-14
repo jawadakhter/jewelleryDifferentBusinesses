@@ -1,12 +1,13 @@
-import { Card, FieldError, Form, Input, Label, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react'
-import { Save } from 'lucide-react'
+import { Card, FieldError, Form, Input, Label, Radio, RadioGroup, TextArea, TextField } from '@heroui/react'
+import { CircleCheck, Save } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import MoneyField from '../../components/MoneyField'
-import { ErrorState, LinkButton, LoadingState, PageHeader, PendingButton } from '../../components/ui'
+import { ErrorState, FormActions, LinkButton, LoadingState, PageHeader, PendingButton } from '../../components/ui'
 import { api } from '../../lib/api'
 import { PROPERTY_TYPES } from '../../lib/constants'
 import { useApiMutation, useProperty } from '../../lib/queries'
+import { toast } from '../../lib/toast'
 
 export default function PropertyFormPage() {
   const { id } = useParams()
@@ -66,27 +67,34 @@ function PropertyForm({ property }) {
   const backTo = isEdit ? `/properties/${property.id}` : '/properties'
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <>
       <PageHeader
         title={isEdit ? 'Edit property' : 'Add property'}
         description={isEdit ? property.title : 'You can add the partners on the next screen.'}
         back={{ to: backTo, label: isEdit ? 'Back to property' : 'Properties' }}
       />
 
+      {/* The form uses the whole width of the page: one field per row on a phone, two side
+          by side from a tablet on, three on a wide screen. Every row is full at each size. */}
       <Card>
         <Card.Content>
-          <Form onSubmit={handleSubmit} validationErrors={save.error?.errors} className="flex flex-col gap-6">
+          <Form onSubmit={handleSubmit} validationErrors={save.error?.errors} className="flex flex-col gap-7">
             <RadioGroup name="type" value={type} onChange={setType} isRequired>
               <Label>What was bought?</Label>
-              <div className="mt-1 grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="mt-1 grid grid-cols-3 gap-2 sm:gap-4">
                 {PROPERTY_TYPES.map(({ key, label, icon: Icon }) => (
                   <Radio key={key} value={key} className="group">
-                    <Radio.Content className="flex w-full flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-2 py-4 text-muted transition-colors group-data-selected:border-accent group-data-selected:bg-accent-soft group-data-selected:text-accent group-data-focus-visible:ring-2 group-data-focus-visible:ring-accent">
+                    <Radio.Content className="relative flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-field-border bg-surface px-2 py-4 text-muted transition-colors group-data-selected:border-accent group-data-selected:bg-accent-soft group-data-selected:text-accent group-data-focus-visible:ring-2 group-data-focus-visible:ring-focus group-data-focus-visible:ring-offset-2">
                       <Radio.Control className="sr-only">
                         <Radio.Indicator />
                       </Radio.Control>
-                      <Icon className="size-6" aria-hidden="true" />
-                      <span className="text-sm font-medium text-foreground">{label}</span>
+                      {/* A tick on the chosen one, so it does not depend on colour alone. */}
+                      <CircleCheck
+                        className="absolute top-2 right-2 size-5 opacity-0 transition-opacity group-data-selected:opacity-100"
+                        aria-hidden="true"
+                      />
+                      <Icon className="size-7" aria-hidden="true" />
+                      <span className="text-base font-semibold text-foreground">{label}</span>
                     </Radio.Content>
                   </Radio>
                 ))}
@@ -94,13 +102,13 @@ function PropertyForm({ property }) {
               <FieldError />
             </RadioGroup>
 
-            <TextField name="title" value={title} onChange={setTitle} isRequired autoFocus={!isEdit}>
-              <Label>Name</Label>
-              <Input placeholder="e.g. Plot 12, Block C" />
-              <FieldError />
-            </TextField>
+            <div className="grid grid-cols-1 gap-6 page-sm:grid-cols-2 page-lg:grid-cols-3">
+              <TextField name="title" value={title} onChange={setTitle} isRequired autoFocus={!isEdit}>
+                <Label>Name</Label>
+                <Input placeholder="e.g. Plot 12, Block C" />
+                <FieldError />
+              </TextField>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <TextField name="location" value={location} onChange={setLocation}>
                 <Label>Location</Label>
                 <Input placeholder="e.g. Model Town, Lahore" />
@@ -112,9 +120,7 @@ function PropertyForm({ property }) {
                 <Input placeholder="e.g. 10 Marla" />
                 <FieldError />
               </TextField>
-            </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <MoneyField
                 label="Total price"
                 name="total_price"
@@ -129,25 +135,25 @@ function PropertyForm({ property }) {
                 <Input />
                 <FieldError />
               </TextField>
+
+              <TextField name="notes" value={notes} onChange={setNotes}>
+                <Label>Notes</Label>
+                <TextArea rows={3} placeholder="Anything worth remembering (optional)" />
+                <FieldError />
+              </TextField>
             </div>
 
-            <TextField name="notes" value={notes} onChange={setNotes}>
-              <Label>Notes</Label>
-              <TextArea rows={3} placeholder="Anything worth remembering (optional)" />
-              <FieldError />
-            </TextField>
-
-            <div className="flex flex-col-reverse gap-2 border-t border-separator pt-5 sm:flex-row sm:justify-end">
-              <LinkButton to={backTo} variant="tertiary" className="w-full sm:w-auto">
-                Cancel
-              </LinkButton>
-              <PendingButton type="submit" isPending={save.isPending} icon={<Save className="size-4" aria-hidden="true" />} className="w-full sm:w-auto">
+            <FormActions>
+              <PendingButton type="submit" size="lg" isPending={save.isPending} icon={<Save className="size-5" aria-hidden="true" />}>
                 {isEdit ? 'Save changes' : 'Save property'}
               </PendingButton>
-            </div>
+              <LinkButton to={backTo} variant="outline" size="lg">
+                Cancel
+              </LinkButton>
+            </FormActions>
           </Form>
         </Card.Content>
       </Card>
-    </div>
+    </>
   )
 }

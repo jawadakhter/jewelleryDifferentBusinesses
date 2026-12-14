@@ -36,21 +36,43 @@
 @import '@heroui/styles/utilities';
 @import '@heroui/styles/variants';
 
-/* Brand theme: warm ivory background with a bronze-gold accent. */
+/* Brand theme: warm ivory background with a bronze-gold accent.
+
+   The people who use this app are mostly over 50, so it is built to be easy to see
+   before it is built to look light: grey text, lines and form fields are darker than
+   HeroUI's, and everything is bigger (see "Sizes for older eyes" below). */
 :root {
   --background: #f7f4ee;
   --foreground: #1f1b16;
   --surface: #ffffff;
   --overlay: #ffffff;
-  --muted: #6b6259;
-  --border: #e7dfd4;
-  --separator: #ece5da;
-  --default: #f1ece4;
+  /* Grey text reads at 7.5:1 on white (WCAG AAA asks for 7:1). */
+  --muted: #5c534a;
+  --border: #cbbfae;
+  --separator: #ddd3c5;
+  --default: #ece5da;
   --default-foreground: #1f1b16;
   --accent: #8a6a3a;
   --accent-foreground: #ffffff;
-  --focus: #b08d57;
+  /* The ring around whatever the keyboard is on: the dark accent, so it is easy to spot. */
+  --focus: #8a6a3a;
   --link: #8a6a3a;
+
+  /* Form fields. HeroUI draws no border, only a 4% shadow that older eyes cannot see.
+     This is a 2px dark border (5.8:1 on white), darker on hover and bronze while typing.
+     The example text inside an empty field stays lighter than typed text, so it is not
+     mistaken for a filled-in value. */
+  --field-border-width: 2px;
+  --field-border: #6f6356;
+  --field-border-hover: #3f3830;
+  --field-border-focus: var(--accent);
+  /* An empty shadow, not "none": the focus ring is added to this value, and "none" in that
+     list would cancel the whole ring. */
+  --field-shadow: 0 0 #0000;
+  --field-placeholder: #7d7266;
+
+  /* Cards: a visible edge on the ivory background. */
+  --surface-shadow: 0 0 0 1px #d6cab9, 0 1px 3px 0 rgb(31 27 22 / 0.08);
 
   /* Status colours. HeroUI's bright green and amber read at about 2:1 on white,
      too faint for money amounts on a phone in daylight. These darker shades read
@@ -70,13 +92,165 @@
   --color-espresso: #241c15;
   --color-gold: #b08d57;
   --color-gold-light: #d9b77e;
+
+  /* The smallest text (hints, chips) a step bigger than Tailwind's 12px: about 14.5px here. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
+}
+
+/* Sizes for older eyes. The whole app is 12.5% bigger: 18px body text instead of 16px.
+   Everything is sized in rem, so text, spacing and controls all grow together and nothing
+   gets cramped. A percentage, so a bigger font chosen in the browser settings still adds
+   on top. Screen breakpoints (sm:, md:, lg:) do not move: media queries measure rem from
+   the browser's own font size, not from this. */
+html {
+  font-size: 112.5%;
+}
+
+/* HeroUI's parts, made bigger and clearer for older users. These come after HeroUI's own
+   rules in the same layer, so they win; classes written on an element still win over them. */
+@layer components {
+  /* Field labels, hints and error messages. */
+  .label {
+    @apply text-base font-medium;
+  }
+
+  .description {
+    @apply text-sm;
+  }
+
+  .field-error {
+    @apply text-sm font-medium;
+  }
+
+  /* Typed text as big as body text on every screen: HeroUI makes it smaller from sm up. */
+  .input,
+  .textarea,
+  .input-group__input,
+  .search-field__input {
+    @apply text-base;
+  }
+
+  /* A field with a mistake gets a red border, not only HeroUI's thin red outline. */
+  .input[data-invalid='true'],
+  .textarea[data-invalid='true'],
+  .input-group[data-invalid='true'],
+  .search-field__group[data-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  /* The line between "Rs" (or "Show") and the typed text: thin and light, so the field
+     still reads as one box. HeroUI draws it as thick as the field's border. */
+  .input-group__prefix {
+    border-inline-end: 1px solid var(--border);
+  }
+
+  .input-group__suffix {
+    border-inline-start: 1px solid var(--border);
+  }
+
+  /* HeroUI fixes the search box at 36px; let the bigger text set its height. */
+  .search-field__group {
+    @apply h-auto;
+  }
+
+  .search-field__search-icon {
+    @apply size-5;
+  }
+
+  .search-field__clear-button {
+    @apply size-8;
+
+    [data-slot='close-button-icon'] {
+      @apply size-4;
+    }
+  }
+
+  /* Buttons: at least 45px tall (HeroUI's are 32-40px), with bold text. HeroUI makes them
+     smaller from md up; these sizes hold on every screen. */
+  .button {
+    @apply h-11 px-5 text-base font-semibold;
+  }
+
+  .button--sm {
+    @apply h-10 px-4 text-sm;
+  }
+
+  .button--lg {
+    @apply h-12 px-6 text-base;
+  }
+
+  .button--icon-only {
+    @apply w-11 p-0;
+  }
+
+  .button--icon-only.button--sm {
+    @apply w-10;
+  }
+
+  .button--icon-only.button--lg {
+    @apply w-12;
+  }
+
+  /* Every button has a visible edge, so it looks like something to press. */
+  .button--outline {
+    border: 2px solid var(--field-border);
+  }
+
+  .button--secondary {
+    border: 2px solid color-mix(in oklab, var(--accent) 55%, white);
+  }
+
+  .button--danger-soft {
+    border: 2px solid color-mix(in oklab, var(--danger) 50%, white);
+  }
+
+  /* Tabs, menu items and the close (X) buttons of dialogs and the menu. */
+  .tabs__tab {
+    @apply h-10 text-base;
+  }
+
+  .menu-item {
+    @apply min-h-12 px-3 text-base;
+  }
+
+  .close-button {
+    @apply size-10 rounded-full;
+
+    & svg {
+      @apply size-5;
+    }
+  }
+
+  /* Dialog titles and text. */
+  .modal__heading,
+  .alert-dialog__heading {
+    @apply text-lg font-semibold;
+  }
+
+  .modal__body,
+  .alert-dialog__body {
+    @apply text-base;
+  }
+
+  /* Pop-up messages ("Payment added"). */
+  .toast__title {
+    @apply text-base font-semibold;
+  }
 }
 
 /* Signed-in pages sit beside the sidebar on wide screens, so they choose their layout by the
    width they get, not by the screen width. Use page-md: and page-lg: where you would use md:
-   and lg: on those pages. 44rem and 60rem (704px, 960px) are what a page got on md and lg
-   screens before there was a sidebar, scrollbar included. The page area is the "page"
-   container in AppLayout. */
+   and lg: on those pages. The page area is the "page" container in AppLayout. The sizes are
+   in rem, so they grow with the text: 32rem, 44rem and 60rem are 576px, 792px and 1080px
+   at 18px text. A layout switches when its content fits, not at a fixed number of pixels.
+   Keep them in this order: a later one wins over an earlier one. */
+@custom-variant page-sm {
+  @container page (width >= 32rem) {
+    @slot;
+  }
+}
+
 @custom-variant page-md {
   @container page (width >= 44rem) {
     @slot;

@@ -1,9 +1,9 @@
-import { Alert, Button, Card, Chip, Dropdown, Label, ProgressBar, toast } from '@heroui/react'
+import { Alert, Button, Card, Chip, Dropdown, Label, ProgressBar } from '@heroui/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   CalendarDays,
+  ChevronDown,
   Divide,
-  EllipsisVertical,
   HandCoins,
   MapPin,
   Pencil,
@@ -22,6 +22,7 @@ import { api } from '../../lib/api'
 import { propertyType } from '../../lib/constants'
 import { formatDate, formatInWords, formatMoney, percentOf } from '../../lib/format'
 import { keys, useApiMutation, useProperty } from '../../lib/queries'
+import { toast } from '../../lib/toast'
 import { AddPartnerModal, PaymentModal, ShareModal } from './PartnerDialogs'
 
 export default function PropertyDetailPage() {
@@ -89,8 +90,8 @@ export default function PropertyDetailPage() {
         title={property.title}
         description={
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Chip size="sm" variant="soft" color="accent">
-              <type.icon className="size-3.5" aria-hidden="true" />
+            <Chip size="lg" variant="soft" color="accent">
+              <type.icon className="size-4" aria-hidden="true" />
               {type.label}
             </Chip>
             {property.location && (
@@ -170,10 +171,10 @@ export default function PropertyDetailPage() {
       <section className="mt-8" aria-labelledby="partners-heading">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 id="partners-heading" className="text-lg font-semibold">Partners</h2>
-            <p className="text-sm text-muted">Who put money in, their share, and what they have paid.</p>
+            <h2 id="partners-heading" className="text-xl font-semibold">Partners</h2>
+            <p className="text-base text-muted">Who put money in, their share, and what they have paid.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             {partnerCount > 0 && (
               <Button variant="secondary" onPress={() => open('split')}>
                 <Divide className="size-4" aria-hidden="true" />
@@ -228,8 +229,8 @@ export default function PropertyDetailPage() {
       {/* Payments */}
       {partnerCount > 0 && (
         <section className="mt-8" aria-labelledby="payments-heading">
-          <h2 id="payments-heading" className="mb-4 text-lg font-semibold">
-            Payments <span className="text-base font-normal text-muted">({payments.length})</span>
+          <h2 id="payments-heading" className="mb-4 text-xl font-semibold">
+            Payments <span className="text-lg font-normal text-muted">({payments.length})</span>
           </h2>
           {payments.length === 0 ? (
             <EmptyState icon={ReceiptText} title="No payments yet" description="Use “Add payment” on a partner when they pay money." />
@@ -251,24 +252,26 @@ export default function PropertyDetailPage() {
                         <PersonAvatar person={payment.partner.person} size="sm" />
                         <div className="min-w-0 flex-1 @md:flex @md:items-center @md:gap-3">
                           <div className="min-w-0 @md:flex-1">
-                            <p className="truncate text-sm font-medium">{payment.partner.person.name}</p>
-                            <p className="truncate text-xs text-muted">
+                            <p className="truncate text-base font-medium">{payment.partner.person.name}</p>
+                            <p className="truncate text-sm text-muted">
                               {formatDate(payment.paid_on)}
                               {payment.note && ` · ${payment.note}`}
                             </p>
                           </div>
-                          <p className="mt-0.5 text-sm font-semibold text-success tabular-nums wrap-anywhere @md:mt-0 @md:shrink-0">
+                          <p className="mt-0.5 text-base font-semibold text-success tabular-nums wrap-anywhere @md:mt-0 @md:shrink-0">
                             +{formatMoney(payment.amount)}
                           </p>
                         </div>
+                        {/* Says "Delete" where there is room; on a narrow phone only the bin shows. */}
                         <Button
-                          isIconOnly
                           size="sm"
-                          variant="ghost"
+                          variant="outline"
                           aria-label={`Delete payment of ${formatMoney(payment.amount)} by ${payment.partner.person.name}`}
                           onPress={() => open('delete-payment', payment)}
+                          className="w-10 shrink-0 px-0 @md:w-auto @md:px-4"
                         >
-                          <Trash2 className="size-4 text-muted" aria-hidden="true" />
+                          <Trash2 className="size-4" aria-hidden="true" />
+                          <span className="hidden @md:inline">Delete</span>
                         </Button>
                       </motion.li>
                     ))}
@@ -282,10 +285,10 @@ export default function PropertyDetailPage() {
 
       {property.notes && (
         <section className="mt-8">
-          <h2 className="mb-3 text-lg font-semibold">Notes</h2>
+          <h2 className="mb-3 text-xl font-semibold">Notes</h2>
           <Card>
             <Card.Content>
-              <p className="text-sm whitespace-pre-line">{property.notes}</p>
+              <p className="text-base whitespace-pre-line">{property.notes}</p>
             </Card.Content>
           </Card>
         </section>
@@ -361,24 +364,26 @@ function PartnerRow({ partner, totalPrice, onAddPayment, onChangeShare, onOpenPr
   const paidPercent = partner.share_amount > 0 ? percentOf(partner.paid_amount, partner.share_amount) : partner.paid_amount > 0 ? 100 : 0
 
   return (
-    <Card>
-      <Card.Content className="gap-4 page-lg:flex-row page-lg:items-center page-lg:gap-6">
+    // One line (person, amounts, buttons) once the card itself is wide enough for all three
+    // without squeezing the amounts; stacked before that.
+    <Card className="@container">
+      <Card.Content className="gap-4 @5xl:flex-row @5xl:items-center @5xl:gap-6">
         {/* The status sits next to the name at every size, so the amounts get the same
             width in every row (a wider chip would otherwise change their layout). */}
-        <div className="flex min-w-0 items-center gap-3 page-lg:w-72 page-lg:shrink-0">
+        <div className="flex min-w-0 items-center gap-3 @5xl:w-80 @5xl:shrink-0">
           <PersonAvatar person={partner.person} />
           <div className="min-w-0 flex-1">
-            <button type="button" onClick={onOpenProfile} className="block max-w-full truncate text-left font-medium hover:text-accent hover:underline">
+            <button type="button" onClick={onOpenProfile} className="block max-w-full truncate rounded text-left text-lg font-semibold underline-offset-4 outline-none hover:text-link hover:underline focus-visible:status-focused">
               {partner.person.name}
             </button>
             {partner.person.phone ? (
               // min-h-6: a 24px tall tap target, so a thumb does not hit the name above it.
-              <a href={`tel:${partner.person.phone}`} className="inline-flex min-h-6 max-w-full items-center gap-1 text-sm text-muted hover:text-foreground">
-                <Phone className="size-3.5 shrink-0" aria-hidden="true" />
+              <a href={`tel:${partner.person.phone}`} className="inline-flex min-h-6 max-w-full items-center gap-1.5 text-base text-muted hover:text-foreground">
+                <Phone className="size-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">{partner.person.phone}</span>
               </a>
             ) : (
-              <p className="text-sm text-muted">No phone</p>
+              <p className="text-base text-muted">No phone</p>
             )}
           </div>
           <div className="shrink-0">
@@ -418,14 +423,17 @@ function PartnerRow({ partner, totalPrice, onAddPayment, onChangeShare, onOpenPr
           </div>
         </div>
 
-        <div className="flex items-center gap-2 page-lg:shrink-0">
-          <Button size="sm" onPress={onAddPayment} className="flex-1 page-lg:flex-none">
+        {/* Full width on a phone; on wider pages the buttons keep their size, at the right. */}
+        <div className="flex items-center gap-2 page-sm:justify-end @5xl:shrink-0">
+          <Button size="sm" onPress={onAddPayment} className="flex-1 page-sm:flex-none">
             <HandCoins className="size-4" aria-hidden="true" />
             Add payment
           </Button>
+          {/* "More" in words, not a bare ⋮ icon that older users do not know to press. */}
           <Dropdown>
-            <Button isIconOnly size="sm" variant="secondary" aria-label={`More for ${partner.person.name}`}>
-              <EllipsisVertical className="size-4" aria-hidden="true" />
+            <Button size="sm" variant="outline" aria-label={`More for ${partner.person.name}`}>
+              More
+              <ChevronDown className="size-4" aria-hidden="true" />
             </Button>
             <Dropdown.Popover placement="bottom end">
               <Dropdown.Menu
@@ -436,15 +444,15 @@ function PartnerRow({ partner, totalPrice, onAddPayment, onChangeShare, onOpenPr
                 }}
               >
                 <Dropdown.Item id="share" textValue="Change share">
-                  <Pencil className="size-4" aria-hidden="true" />
+                  <Pencil className="size-5" aria-hidden="true" />
                   <Label>Change share</Label>
                 </Dropdown.Item>
                 <Dropdown.Item id="profile" textValue="Open profile">
-                  <Users className="size-4" aria-hidden="true" />
+                  <Users className="size-5" aria-hidden="true" />
                   <Label>Open profile</Label>
                 </Dropdown.Item>
                 <Dropdown.Item id="remove" textValue="Remove from property" variant="danger">
-                  <Trash2 className="size-4" aria-hidden="true" />
+                  <Trash2 className="size-5" aria-hidden="true" />
                   <Label>Remove from property</Label>
                 </Dropdown.Item>
               </Dropdown.Menu>

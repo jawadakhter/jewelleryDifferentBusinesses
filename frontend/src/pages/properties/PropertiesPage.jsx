@@ -1,4 +1,4 @@
-import { Card, Chip, ProgressBar, SearchField, Tabs } from '@heroui/react'
+import { Card, ProgressBar, SearchField, Tabs } from '@heroui/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Building2, MapPin, Plus, SearchX } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
@@ -79,22 +79,23 @@ export default function PropertiesPage() {
         className="gap-0"
       >
         <div className="mb-5 flex flex-col gap-3 page-md:flex-row page-md:items-center page-md:justify-between">
-          <Tabs.ListContainer className="overflow-x-auto">
-            <Tabs.List aria-label="Property type">
+          {/* Two by two on a phone, so no choice is hidden off the side; one row from a tablet on. */}
+          <Tabs.ListContainer>
+            <Tabs.List aria-label="Property type" className="grid w-full grid-cols-2 page-sm:flex page-sm:w-max">
               {[{ key: 'all', plural: 'All' }, ...PROPERTY_TYPES].map(({ key, plural }) => (
                 <Tabs.Tab key={key} id={key} className="whitespace-nowrap">
                   {plural}
-                  <span className="ms-1.5 text-xs text-muted tabular-nums">{counts[key]}</span>
+                  <span className="ms-1.5 text-sm text-muted tabular-nums">{counts[key]}</span>
                   <Tabs.Indicator />
                 </Tabs.Tab>
               ))}
             </Tabs.List>
           </Tabs.ListContainer>
 
-          <SearchField aria-label="Search properties" value={search} onChange={setSearch} className="page-md:w-72">
+          <SearchField aria-label="Search properties" value={search} onChange={setSearch} className="page-md:w-96">
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder="Search by name or location" />
+              <SearchField.Input placeholder="Name or location" />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>
@@ -106,7 +107,7 @@ export default function PropertiesPage() {
           {shown.length === 0 ? (
             <EmptyState icon={SearchX} title="Nothing found" description="Try another type or search word." />
           ) : (
-            <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 page-lg:grid-cols-3">
+            <motion.div layout className="grid grid-cols-1 gap-4 page-sm:grid-cols-2 page-lg:grid-cols-3">
               <AnimatePresence initial={false}>
                 {shown.map((property, index) => (
                   <motion.div
@@ -148,26 +149,27 @@ function PropertyCard({ property }) {
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
             <type.icon className="size-5" aria-hidden="true" />
           </span>
+          {/* The name gets the whole width, on two lines if it needs them. The type is
+              written under it, next to the place. */}
           <div className="min-w-0 flex-1">
-            <CardTitle className="truncate text-base font-semibold">{property.title}</CardTitle>
-            <Card.Description className="flex items-center gap-1 truncate">
-              {property.location ? (
+            <CardTitle className="line-clamp-2 text-lg font-semibold wrap-break-word">{property.title}</CardTitle>
+            <Card.Description className="flex min-w-0 items-center gap-1 text-base">
+              <span className="shrink-0 font-medium text-foreground">{type.label}</span>
+              {property.location && (
                 <>
-                  <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span aria-hidden="true">·</span>
+                  <MapPin className="size-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{property.location}</span>
                 </>
-              ) : (
-                'No location added'
               )}
             </Card.Description>
           </div>
-          <Chip size="sm" variant="soft">{type.label}</Chip>
         </Card.Header>
 
         <Card.Content className="gap-3">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-xl font-semibold tabular-nums">{formatMoney(property.total_price)}</span>
-            {property.size && <span className="truncate text-xs text-muted">{property.size}</span>}
+            {property.size && <span className="truncate text-sm text-muted">{property.size}</span>}
           </div>
 
           <ProgressBar aria-label="Money collected" value={collected} size="sm" color={collected >= 100 ? 'success' : 'accent'}>
@@ -176,7 +178,7 @@ function PropertyCard({ property }) {
             </ProgressBar.Track>
           </ProgressBar>
 
-          <div className="flex justify-between gap-2 text-xs">
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm font-medium">
             <span className="text-success">{formatMoney(totals.paid_total)} paid</span>
             <span className={totals.pending_total > 0 ? 'text-warning' : 'text-muted'}>
               {totals.pending_total > 0 ? `${formatMoney(totals.pending_total)} due` : 'Nothing due'}
@@ -184,9 +186,9 @@ function PropertyCard({ property }) {
           </div>
         </Card.Content>
 
-        <Card.Footer className="mt-auto flex items-center justify-between gap-2">
+        <Card.Footer className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {partners.length === 0 ? (
-            <span className="text-xs text-muted">No partners added</span>
+            <span className="text-sm text-muted">No partners added</span>
           ) : (
             <div className="flex items-center">
               <div className="flex -space-x-2">
@@ -194,10 +196,10 @@ function PropertyCard({ property }) {
                   <PersonAvatar key={partner.id} person={partner.person} size="sm" className="ring-2 ring-surface" />
                 ))}
               </div>
-              {extraPartners > 0 && <span className="ms-2 text-xs text-muted">+{extraPartners}</span>}
+              {extraPartners > 0 && <span className="ms-2 text-sm text-muted">+{extraPartners}</span>}
             </div>
           )}
-          <span className="text-xs text-muted">
+          <span className="text-sm whitespace-nowrap text-muted">
             {totals.partners_count} {totals.partners_count === 1 ? 'partner' : 'partners'}
           </span>
         </Card.Footer>

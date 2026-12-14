@@ -1,13 +1,13 @@
-import { Avatar, Button, Drawer, Dropdown, Label, Toast } from '@heroui/react'
+import { Avatar, Button, Drawer, Toast } from '@heroui/react'
 import { motion } from 'framer-motion'
-import { Building2, ChevronsUpDown, LayoutDashboard, LogOut, Menu, Users } from 'lucide-react'
+import { Building2, LayoutDashboard, LogOut, Menu, Users } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import { initials } from '../lib/format'
 import { preloadPages } from '../pages'
 import BrandMark from './BrandMark'
-import { LoadingState } from './ui'
+import { LoadingState, PendingButton } from './ui'
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -52,16 +52,18 @@ export default function AppLayout() {
         <Sidebar pillId="sidebar-pill" />
       </aside>
 
-      {/* Narrower screens: a top bar whose button slides the sidebar in. */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface/90 px-2 backdrop-blur-md sm:px-4 lg:hidden">
+      {/* Narrower screens: a top bar whose button slides the sidebar in. The button says
+          "Menu" in words: a bare three-line icon means nothing to many older users. */}
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/95 px-3 backdrop-blur-md sm:px-4 lg:hidden">
         <Drawer isOpen={menuOpen} onOpenChange={setMenuOpen}>
-          <Button isIconOnly variant="ghost" aria-label="Open menu">
+          <Button variant="outline" aria-label="Open menu" className="shrink-0 px-4">
             <Menu className="size-5" aria-hidden="true" />
+            Menu
           </Button>
           <Drawer.Backdrop>
             <Drawer.Content placement="left">
-              <Drawer.Dialog aria-label="Menu" className="w-72 p-0">
-                <Drawer.CloseTrigger aria-label="Close menu" className="top-5" />
+              <Drawer.Dialog aria-label="Menu" className="w-80 p-0">
+                <Drawer.CloseTrigger aria-label="Close menu" className="inset-e-3 top-3.5" />
                 <Sidebar pillId="menu-pill" onNavigate={() => setMenuOpen(false)} />
               </Drawer.Dialog>
             </Drawer.Content>
@@ -70,8 +72,11 @@ export default function AppLayout() {
         <BrandLink />
       </header>
 
-      {/* The "page" container: pages lay out by its width with page-md: and page-lg: (see index.css). */}
-      <main className="@container/page mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6 md:pt-8 lg:pt-10">
+      {/* The "page" container: pages lay out by its width with page-sm:, page-md: and page-lg:
+          (see index.css). Pages use the full width, so forms and lists do not sit in a narrow
+          strip with empty space on both sides. The cap only matters on screens about 2500px
+          wide and up. */}
+      <main className="@container/page mx-auto max-w-[120rem] px-4 pt-6 pb-16 sm:px-6 md:pt-8 lg:px-8 lg:pt-10">
         <motion.div
           key={section}
           initial={{ opacity: 0, y: 10 }}
@@ -103,16 +108,16 @@ function Sidebar({ pillId, onNavigate }) {
         <BrandLink onClick={onNavigate} />
       </div>
 
-      <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
-        <ul className="flex flex-col gap-1">
+      <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+        <ul className="flex flex-col gap-1.5">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:status-focused ${
-                    isActive ? 'text-accent-soft-foreground' : 'text-muted hover:bg-default hover:text-foreground'
+                  `relative flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-base outline-none transition-colors focus-visible:status-focused ${
+                    isActive ? 'font-semibold text-accent-soft-foreground' : 'font-medium text-foreground hover:bg-default'
                   }`
                 }
               >
@@ -126,7 +131,7 @@ function Sidebar({ pillId, onNavigate }) {
                       />
                     )}
                     {/* The darker "soft" accent stays readable on the tinted highlight. */}
-                    <Icon className="relative size-5 shrink-0" aria-hidden="true" />
+                    <Icon className="relative size-6 shrink-0" aria-hidden="true" />
                     <span className="relative">{label}</span>
                   </>
                 )}
@@ -136,8 +141,8 @@ function Sidebar({ pillId, onNavigate }) {
         </ul>
       </nav>
 
-      <div className="shrink-0 border-t border-border p-3">
-        <AccountMenu />
+      <div className="shrink-0 border-t border-border p-4">
+        <Account />
       </div>
     </div>
   )
@@ -156,34 +161,34 @@ function BrandLink({ onClick }) {
   )
 }
 
-function AccountMenu() {
+/** Who is signed in, and a plain "Log out" button (not hidden in a menu). */
+function Account() {
   const { user, logout } = useAuth()
+  const [leaving, setLeaving] = useState(false)
 
   return (
-    <Dropdown>
-      {/* Screen readers hear "Admin, account menu": the name it shows, so voice control
-          ("click Admin") works too. The email is for the eyes only, to keep that short. */}
-      <Button variant="ghost" className="h-auto w-full justify-start gap-3 rounded-xl px-2 py-2 text-left">
-        <Avatar size="sm" color="accent" variant="soft" aria-hidden="true">
+    <div className="flex flex-col gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar color="accent" variant="soft" aria-hidden="true">
           <Avatar.Fallback>{initials(user.name)}</Avatar.Fallback>
         </Avatar>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-foreground">{user.name}</span>
-          <span className="block truncate text-xs font-normal text-muted" aria-hidden="true">
-            {user.email}
-          </span>
-        </span>
-        <span className="sr-only">, account menu</span>
-        <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden="true" />
-      </Button>
-      <Dropdown.Popover placement="top start">
-        <Dropdown.Menu onAction={(key) => key === 'logout' && logout()}>
-          <Dropdown.Item id="logout" textValue="Log out" variant="danger">
-            <LogOut className="size-4" aria-hidden="true" />
-            <Label>Log out</Label>
-          </Dropdown.Item>
-        </Dropdown.Menu>
-      </Dropdown.Popover>
-    </Dropdown>
+        <div className="min-w-0">
+          <p className="truncate text-base font-semibold">{user.name}</p>
+          <p className="truncate text-sm text-muted">{user.email}</p>
+        </div>
+      </div>
+      <PendingButton
+        variant="outline"
+        fullWidth
+        isPending={leaving}
+        icon={<LogOut className="size-5" aria-hidden="true" />}
+        onPress={() => {
+          setLeaving(true)
+          logout()
+        }}
+      >
+        Log out
+      </PendingButton>
+    </div>
   )
 }

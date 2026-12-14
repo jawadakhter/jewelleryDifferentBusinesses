@@ -46,13 +46,13 @@ export default function Login() {
       </aside>
 
       <section className="flex items-center justify-center px-4 py-10 sm:px-6">
-        <div className="w-full max-w-sm rise-in">
+        <div className="w-full max-w-md rise-in">
           <div className="mb-8 text-center lg:text-left">
             <span className="mb-4 inline-flex text-gold lg:hidden">
               <BrandMark size={44} />
             </span>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Sign in</h1>
-            <p className="mt-1.5 text-sm text-muted">Enter your email and password to continue.</p>
+            <p className="mt-1.5 text-base text-muted">Enter your email and password to continue.</p>
           </div>
 
           {error && (
@@ -81,15 +81,17 @@ export default function Login() {
                   placeholder="Your password"
                   autoComplete="current-password"
                 />
-                <InputGroup.Suffix className="pe-0">
+                {/* "Show" in words next to the eye, so it is clear what the button does. */}
+                <InputGroup.Suffix className="pe-1">
                   <Button
-                    isIconOnly
                     size="sm"
                     variant="ghost"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onPress={() => setShowPassword((visible) => !visible)}
+                    className="h-9 px-3"
                   >
-                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    {showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+                    {showPassword ? 'Hide' : 'Show'}
                   </Button>
                 </InputGroup.Suffix>
               </InputGroup>
