@@ -48,9 +48,9 @@ Cards that show amounts use Tailwind container queries (`@container`). When a ca
 
 Most people who use the portal are over 50 (see the main README). Keep new screens in line with this:
 
-- **Size.** The root font size is 112.5% (`index.css`), so 1rem is 18px and everything sized in rem is 12.5% bigger. Use `text-base` for normal text and `text-sm` for secondary text; `text-xs` (about 14.5px here) only for small labels such as counts. HeroUI's labels, inputs, buttons, tabs, menu items and dialog text are made bigger in `index.css` (the `@layer components` block).
+- **Size.** Normal text sizes, matching the Saad Jewellery software: `text-sm` (14px) for most text, `text-base` for names and titles in lists, `text-xs` (13px here, not 12px) for hints and small labels. Fields have 16px text on phones and tablets and 14px on a laptop. HeroUI's labels, inputs, buttons, tabs, menu items and dialog text are set in `index.css` (the `@layer components` block).
 - **Fields.** HeroUI's field theme is overridden: a 2px dark border (`--field-border`), bronze while focused, red when invalid. Placeholders are lighter than typed text so an example is not mistaken for a value.
-- **Buttons.** At least 45px tall (`size="sm"`), 49px normally, 54px for `size="lg"`. Write the action in words next to an icon; an icon-only button needs an `aria-label` and should be rare. Use `variant="outline"` for Cancel and other second choices: every button variant has a visible edge.
+- **Buttons.** 48px tall on phones and tablets and 40px on a laptop (`size="sm"`: 40px and 36px; `size="lg"`: 48px and 44px). Write the action in words next to an icon; an icon-only button needs an `aria-label` and should be rare. Use `variant="outline"` for Cancel and other second choices: every button variant has a visible edge.
 - **Forms.** Do not put a form in a narrow `max-w-*` column. Use the page width with a grid: `grid grid-cols-1 page-sm:grid-cols-2 page-lg:grid-cols-3`, and end the form with `<FormActions>` (Save first, then Cancel).
 - **Messages.** Import `toast` from `src/lib/toast.js`, not from HeroUI, so messages stay long enough to read.
 

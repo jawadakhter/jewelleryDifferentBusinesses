@@ -138,7 +138,7 @@ function AddPartnerForm({ property, onDone }) {
 
                 <div className="max-h-72 overflow-y-auto rounded-2xl border-2 border-border" role="listbox" aria-label="People">
                   {choices.length === 0 ? (
-                    <p className="p-5 text-center text-base text-muted">
+                    <p className="p-5 text-center text-sm text-muted">
                       {people?.length ? 'No one found. Use “New person” to add them.' : 'No people yet. Use “New person” to add one.'}
                     </p>
                   ) : (
@@ -160,18 +160,18 @@ function AddPartnerForm({ property, onDone }) {
                         >
                           <PersonAvatar person={person} size="sm" />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-base font-medium">{person.name}</span>
-                            <span className="block truncate text-sm text-muted">
+                            <span className="block truncate text-sm font-medium">{person.name}</span>
+                            <span className="block truncate text-xs text-muted">
                               {[person.phone, person.cnic].filter(Boolean).join(' · ') || 'No phone or CNIC'}
                             </span>
                           </span>
-                          {selected && <Check className="size-6 shrink-0 text-accent" aria-hidden="true" />}
+                          {selected && <Check className="size-5 shrink-0 text-accent" aria-hidden="true" />}
                         </button>
                       )
                     })
                   )}
                 </div>
-                {pickError && <p className="text-sm font-medium text-danger">{pickError}</p>}
+                {pickError && <p className="text-xs font-medium text-danger">{pickError}</p>}
               </div>
             )}
           </Tabs.Panel>
@@ -187,14 +187,14 @@ function AddPartnerForm({ property, onDone }) {
               <Input placeholder="0300-1234567 (optional)" />
               <FieldError />
             </TextField>
-            <p className="text-sm text-muted">Photo and CNIC can be added later from the People page.</p>
+            <p className="text-xs text-muted">Photo and CNIC can be added later from the People page.</p>
           </Tabs.Panel>
         </Tabs>
 
         <div className="flex flex-col gap-2">
           <MoneyField label="Share (amount this person will pay)" name="share_amount" value={share} onChange={setShare} isRequired />
           {unassigned > 0 && share !== unassigned && (
-            <button type="button" className="min-h-10 self-start rounded text-sm font-medium text-link underline underline-offset-4 outline-none hover:text-foreground focus-visible:status-focused" onClick={() => setShare(unassigned)}>
+            <button type="button" className="min-h-10 self-start rounded text-xs font-medium text-link underline underline-offset-4 outline-none hover:text-foreground focus-visible:status-focused" onClick={() => setShare(unassigned)}>
               Use the unassigned {formatMoney(unassigned)}
             </button>
           )}
@@ -242,8 +242,8 @@ function ShareForm({ partner, onDone }) {
         <div className="flex items-center gap-3">
           <PersonAvatar person={partner.person} />
           <div>
-            <p className="text-lg font-semibold">{partner.person.name}</p>
-            <p className="text-base text-muted">Paid so far: {formatMoney(partner.paid_amount)}</p>
+            <p className="text-base font-semibold">{partner.person.name}</p>
+            <p className="text-sm text-muted">Paid so far: {formatMoney(partner.paid_amount)}</p>
           </div>
         </div>
         <MoneyField label="Share (amount this person will pay)" name="share_amount" value={share} onChange={setShare} isRequired autoFocus />
@@ -290,8 +290,8 @@ function PaymentForm({ partner, onDone }) {
       <Modal.Body className="flex flex-col gap-4">
         <div className="flex items-center gap-3 rounded-2xl bg-default/60 p-3">
           <PersonAvatar person={partner.person} />
-          <div className="min-w-0 text-base">
-            <p className="truncate text-lg font-semibold">{partner.person.name}</p>
+          <div className="min-w-0 text-sm">
+            <p className="truncate text-base font-semibold">{partner.person.name}</p>
             <p className="text-muted">
               Share {formatMoney(partner.share_amount)} · Paid {formatMoney(partner.paid_amount)}
             </p>

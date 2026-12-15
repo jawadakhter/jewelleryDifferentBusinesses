@@ -96,18 +96,18 @@ export default function PeoplePage() {
                     <Card.Content className="flex-row items-center gap-3">
                       <PersonAvatar person={person} size="lg" />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-lg font-semibold">{person.name}</p>
-                        <p className="flex items-center gap-1.5 truncate text-base text-muted">
+                        <p className="truncate text-base font-semibold">{person.name}</p>
+                        <p className="flex items-center gap-1.5 truncate text-sm text-muted">
                           <Phone className="size-4 shrink-0" aria-hidden="true" />
                           {person.phone || 'No phone'}
                         </p>
-                        <p className="flex items-center gap-1.5 truncate text-base text-muted">
+                        <p className="flex items-center gap-1.5 truncate text-sm text-muted">
                           <IdCard className="size-4 shrink-0" aria-hidden="true" />
                           {person.cnic || 'No CNIC'}
                         </p>
                       </div>
                     </Card.Content>
-                    <Card.Footer className="justify-between gap-3 border-t border-separator pt-3 text-sm">
+                    <Card.Footer className="justify-between gap-3 border-t border-separator pt-3 text-xs">
                       <span className="text-muted">
                         {person.properties_count} {person.properties_count === 1 ? 'property' : 'properties'}
                       </span>

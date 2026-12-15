@@ -25,7 +25,7 @@ export default function ConfirmDialog({
             <AlertDialog.Heading>{title}</AlertDialog.Heading>
           </AlertDialog.Header>
           <AlertDialog.Body>
-            <div className="space-y-2 text-base text-foreground">{children}</div>
+            <div className="space-y-2 text-sm text-foreground">{children}</div>
           </AlertDialog.Body>
           <AlertDialog.Footer className="flex-col-reverse items-stretch *:w-full sm:flex-row sm:items-center sm:*:w-auto">
             <Button slot="close" variant="outline" isDisabled={isPending}>

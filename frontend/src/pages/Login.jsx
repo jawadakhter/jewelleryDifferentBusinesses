@@ -52,7 +52,7 @@ export default function Login() {
               <BrandMark size={44} />
             </span>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Sign in</h1>
-            <p className="mt-1.5 text-base text-muted">Enter your email and password to continue.</p>
+            <p className="mt-1.5 text-sm text-muted">Enter your email and password to continue.</p>
           </div>
 
           {error && (

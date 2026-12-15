@@ -22,7 +22,7 @@ export default function ImagePicker({ label, hint, shape = 'square', currentUrl,
 
   return (
     <div className="min-w-0">
-      <label htmlFor={inputId} className="mb-2 block text-base font-medium">
+      <label htmlFor={inputId} className="mb-2 block text-sm font-medium">
         {label}
       </label>
 
@@ -39,9 +39,9 @@ export default function ImagePicker({ label, hint, shape = 'square', currentUrl,
             onClick={openPicker}
             className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-muted transition-colors hover:bg-default/60 focus-visible:ring-4 focus-visible:ring-focus focus-visible:outline-none focus-visible:ring-inset"
           >
-            <ImagePlus className="size-7" aria-hidden="true" />
-            <span className="text-base font-semibold text-foreground">Add photo</span>
-            {hint && <span className="text-sm">{hint}</span>}
+            <ImagePlus className="size-6" aria-hidden="true" />
+            <span className="text-sm font-semibold text-foreground">Add photo</span>
+            {hint && <span className="text-xs">{hint}</span>}
           </button>
         )}
       </div>
@@ -57,7 +57,7 @@ export default function ImagePicker({ label, hint, shape = 'square', currentUrl,
         </div>
       )}
 
-      {error && <p className="mt-1.5 text-sm font-medium text-danger">{error}</p>}
+      {error && <p className="mt-1.5 text-xs font-medium text-danger">{error}</p>}
 
       <input
         ref={inputRef}

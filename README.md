@@ -32,10 +32,10 @@ Live: https://businessportal.178-104-185-121.sslip.io (same server as the Saad J
 
 The people who use the portal are mostly over 50, so being easy to see and use comes before looking light:
 
-- Everything is 12.5% bigger than a usual web page: body text is 18px, the smallest text about 14.5px, and buttons are at least 45px tall.
+- Text is the normal size, the same as the Saad Jewellery software: 14px on a laptop, 16px in fields on a phone, and nothing smaller than 13px. Buttons are 48px tall on phones and tablets (easy to tap) and 40px on a laptop.
 - Form fields have a 2px dark border. While you type, the field gets a thick bronze border; a field with a mistake turns red, with a message under it.
 - Grey text is dark enough to read easily (7.5:1 contrast on white, where 7:1 is the strictest WCAG level).
-- Forms use the whole width of the page: one field per row on a phone, two side by side on a tablet or laptop, three on a large monitor. **Save** comes first, then **Cancel**.
+- Forms use the whole width of the page: one field per row on a phone, two side by side on a tablet or a small laptop, three on a normal laptop or larger. **Save** comes first, then **Cancel**.
 - Buttons say what they do in words ("Menu", "More", "Delete", "Show"), and every button has a visible edge. **Log out** is a plain button, not hidden in a menu.
 - On a phone, the buttons of a form or dialog are full width, one above the other, with the main one on top. Filter tabs wrap onto two rows instead of hiding off the side of the screen.
 - The chosen property type (plot, house or shop) gets a tick, so it does not depend on colour alone.

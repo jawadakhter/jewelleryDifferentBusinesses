@@ -171,8 +171,8 @@ export default function PropertyDetailPage() {
       <section className="mt-8" aria-labelledby="partners-heading">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 id="partners-heading" className="text-xl font-semibold">Partners</h2>
-            <p className="text-base text-muted">Who put money in, their share, and what they have paid.</p>
+            <h2 id="partners-heading" className="text-lg font-semibold">Partners</h2>
+            <p className="text-sm text-muted">Who put money in, their share, and what they have paid.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             {partnerCount > 0 && (
@@ -229,8 +229,8 @@ export default function PropertyDetailPage() {
       {/* Payments */}
       {partnerCount > 0 && (
         <section className="mt-8" aria-labelledby="payments-heading">
-          <h2 id="payments-heading" className="mb-4 text-xl font-semibold">
-            Payments <span className="text-lg font-normal text-muted">({payments.length})</span>
+          <h2 id="payments-heading" className="mb-4 text-lg font-semibold">
+            Payments <span className="text-base font-normal text-muted">({payments.length})</span>
           </h2>
           {payments.length === 0 ? (
             <EmptyState icon={ReceiptText} title="No payments yet" description="Use “Add payment” on a partner when they pay money." />
@@ -252,13 +252,13 @@ export default function PropertyDetailPage() {
                         <PersonAvatar person={payment.partner.person} size="sm" />
                         <div className="min-w-0 flex-1 @md:flex @md:items-center @md:gap-3">
                           <div className="min-w-0 @md:flex-1">
-                            <p className="truncate text-base font-medium">{payment.partner.person.name}</p>
-                            <p className="truncate text-sm text-muted">
+                            <p className="truncate text-sm font-medium">{payment.partner.person.name}</p>
+                            <p className="truncate text-xs text-muted">
                               {formatDate(payment.paid_on)}
                               {payment.note && ` · ${payment.note}`}
                             </p>
                           </div>
-                          <p className="mt-0.5 text-base font-semibold text-success tabular-nums wrap-anywhere @md:mt-0 @md:shrink-0">
+                          <p className="mt-0.5 text-sm font-semibold text-success tabular-nums wrap-anywhere @md:mt-0 @md:shrink-0">
                             +{formatMoney(payment.amount)}
                           </p>
                         </div>
@@ -285,10 +285,10 @@ export default function PropertyDetailPage() {
 
       {property.notes && (
         <section className="mt-8">
-          <h2 className="mb-3 text-xl font-semibold">Notes</h2>
+          <h2 className="mb-3 text-lg font-semibold">Notes</h2>
           <Card>
             <Card.Content>
-              <p className="text-base whitespace-pre-line">{property.notes}</p>
+              <p className="text-sm whitespace-pre-line">{property.notes}</p>
             </Card.Content>
           </Card>
         </section>
@@ -373,17 +373,17 @@ function PartnerRow({ partner, totalPrice, onAddPayment, onChangeShare, onOpenPr
         <div className="flex min-w-0 items-center gap-3 @5xl:w-80 @5xl:shrink-0">
           <PersonAvatar person={partner.person} />
           <div className="min-w-0 flex-1">
-            <button type="button" onClick={onOpenProfile} className="block max-w-full truncate rounded text-left text-lg font-semibold underline-offset-4 outline-none hover:text-link hover:underline focus-visible:status-focused">
+            <button type="button" onClick={onOpenProfile} className="block max-w-full truncate rounded text-left text-base font-semibold underline-offset-4 outline-none hover:text-link hover:underline focus-visible:status-focused">
               {partner.person.name}
             </button>
             {partner.person.phone ? (
               // min-h-6: a 24px tall tap target, so a thumb does not hit the name above it.
-              <a href={`tel:${partner.person.phone}`} className="inline-flex min-h-6 max-w-full items-center gap-1.5 text-base text-muted hover:text-foreground">
+              <a href={`tel:${partner.person.phone}`} className="inline-flex min-h-6 max-w-full items-center gap-1.5 text-sm text-muted hover:text-foreground">
                 <Phone className="size-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">{partner.person.phone}</span>
               </a>
             ) : (
-              <p className="text-base text-muted">No phone</p>
+              <p className="text-sm text-muted">No phone</p>
             )}
           </div>
           <div className="shrink-0">

@@ -71,7 +71,7 @@ export default function PersonDetailPage() {
             ) : (
               <PersonAvatar person={person} className="size-24 shrink-0 text-2xl" />
             )}
-            <dl className="w-full space-y-3 text-base">
+            <dl className="w-full space-y-3 text-sm">
               <div className="flex items-center justify-center gap-2 sm:justify-start page-lg:justify-center">
                 <dt className="sr-only">Phone</dt>
                 <Phone className="size-5 shrink-0 text-muted" aria-hidden="true" />
@@ -102,7 +102,7 @@ export default function PersonDetailPage() {
         {/* CNIC photos */}
         <Card>
           <Card.Header>
-            <CardTitle className="text-lg font-semibold">CNIC photos</CardTitle>
+            <CardTitle className="text-base font-semibold">CNIC photos</CardTitle>
           </Card.Header>
           <Card.Content>
             <div className="grid grid-cols-2 gap-3">
@@ -129,7 +129,7 @@ export default function PersonDetailPage() {
                 ) : (
                   <div
                     key={photo.label}
-                    className="flex aspect-[1.586] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border p-2 text-center text-sm text-muted"
+                    className="flex aspect-[1.586] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border p-2 text-center text-xs text-muted"
                   >
                     <ImageOff className="size-5" aria-hidden="true" />
                     {photo.label} not added
@@ -138,7 +138,7 @@ export default function PersonDetailPage() {
               )}
             </div>
             {(!person.cnic_front_url || !person.cnic_back_url) && (
-              <Link to={`/people/${id}/edit`} className="mt-3 self-start text-base font-medium text-link underline underline-offset-4 hover:text-foreground">
+              <Link to={`/people/${id}/edit`} className="mt-3 self-start text-sm font-medium text-link underline underline-offset-4 hover:text-foreground">
                 Add CNIC photos
               </Link>
             )}
@@ -165,7 +165,7 @@ export default function PersonDetailPage() {
 
       {/* Properties this person is in */}
       <section className="mt-8" aria-labelledby="person-properties">
-        <h2 id="person-properties" className="mb-4 text-xl font-semibold">
+        <h2 id="person-properties" className="mb-4 text-lg font-semibold">
           Properties
         </h2>
         {!isPartner ? (
@@ -193,8 +193,8 @@ export default function PersonDetailPage() {
                             <type.icon className="size-5" aria-hidden="true" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-lg font-semibold">{partnership.property.title}</p>
-                            <p className="truncate text-base text-muted">{partnership.property.location || type.label}</p>
+                            <p className="truncate text-base font-semibold">{partnership.property.title}</p>
+                            <p className="truncate text-sm text-muted">{partnership.property.location || type.label}</p>
                           </div>
                           <div className="shrink-0">
                             <StatusChip status={partnership.status} />

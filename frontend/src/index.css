@@ -93,42 +93,37 @@
   --color-gold: #b08d57;
   --color-gold-light: #d9b77e;
 
-  /* The smallest text (hints, chips) a step bigger than Tailwind's 12px: about 14.5px here. */
+  /* The smallest text (hints, chips): 13px, a step bigger than Tailwind's 12px. */
   --text-xs: 0.8125rem;
   --text-xs--line-height: calc(1.125 / 0.8125);
 }
 
-/* Sizes for older eyes. The whole app is 12.5% bigger: 18px body text instead of 16px.
-   Everything is sized in rem, so text, spacing and controls all grow together and nothing
-   gets cramped. A percentage, so a bigger font chosen in the browser settings still adds
-   on top. Screen breakpoints (sm:, md:, lg:) do not move: media queries measure rem from
-   the browser's own font size, not from this. */
-html {
-  font-size: 112.5%;
-}
-
-/* HeroUI's parts, made bigger and clearer for older users. These come after HeroUI's own
-   rules in the same layer, so they win; classes written on an element still win over them. */
+/* HeroUI's parts, made clearer for older users. Text stays the normal size, the same as
+   the Saad Jewellery software: 14px on a laptop, 16px in fields on a phone. What changes is
+   how easy things are to see and press: dark field borders, buttons with a visible edge,
+   bigger buttons on a phone. These come after HeroUI's own rules in the same layer, so they
+   win; classes written on an element still win over them. */
 @layer components {
   /* Field labels, hints and error messages. */
   .label {
-    @apply text-base font-medium;
-  }
-
-  .description {
-    @apply text-sm;
-  }
-
-  .field-error {
     @apply text-sm font-medium;
   }
 
-  /* Typed text as big as body text on every screen: HeroUI makes it smaller from sm up. */
+  .description {
+    @apply text-xs;
+  }
+
+  .field-error {
+    @apply text-xs font-medium;
+  }
+
+  /* Typed text: 16px on phones and tablets (a phone zooms into smaller fields), 14px on a
+     laptop. HeroUI already goes down to 14px from 640px. */
   .input,
   .textarea,
   .input-group__input,
   .search-field__input {
-    @apply text-base;
+    @apply text-base lg:text-sm;
   }
 
   /* A field with a mistake gets a red border, not only HeroUI's thin red outline. */
@@ -149,47 +144,35 @@ html {
     border-inline-start: 1px solid var(--border);
   }
 
-  /* HeroUI fixes the search box at 36px; let the bigger text set its height. */
+  /* HeroUI fixes the search box at 36px; let the text and the 2px border set its height. */
   .search-field__group {
     @apply h-auto;
   }
 
-  .search-field__search-icon {
-    @apply size-5;
-  }
-
-  .search-field__clear-button {
-    @apply size-8;
-
-    [data-slot='close-button-icon'] {
-      @apply size-4;
-    }
-  }
-
-  /* Buttons: at least 45px tall (HeroUI's are 32-40px), with bold text. HeroUI makes them
-     smaller from md up; these sizes hold on every screen. */
+  /* Buttons, as in the Saad Jewellery software: 48px tall on phones and tablets, easy to
+     tap, and 40px on a laptop, with bold text. */
   .button {
-    @apply h-11 px-5 text-base font-semibold;
+    @apply h-12 px-5 text-[0.9375rem] font-semibold lg:h-10 lg:px-4 lg:text-sm;
   }
 
   .button--sm {
-    @apply h-10 px-4 text-sm;
+    @apply h-10 px-3.5 text-sm lg:h-9 lg:px-3;
   }
 
   .button--lg {
-    @apply h-12 px-6 text-base;
+    @apply h-12 px-6 text-base lg:h-11 lg:px-5;
   }
 
   .button--icon-only {
-    @apply w-11 p-0;
+    @apply w-12 p-0 lg:w-10;
   }
 
   .button--icon-only.button--sm {
-    @apply w-10;
+    @apply w-10 lg:w-9;
   }
 
   .button--icon-only.button--lg {
-    @apply w-12;
+    @apply w-12 lg:w-11;
   }
 
   /* Every button has a visible edge, so it looks like something to press. */
@@ -207,15 +190,15 @@ html {
 
   /* Tabs, menu items and the close (X) buttons of dialogs and the menu. */
   .tabs__tab {
-    @apply h-10 text-base;
+    @apply h-10 text-sm font-medium;
   }
 
   .menu-item {
-    @apply min-h-12 px-3 text-base;
+    @apply min-h-11 px-3 text-sm;
   }
 
   .close-button {
-    @apply size-10 rounded-full;
+    @apply size-9 rounded-full;
 
     & svg {
       @apply size-5;
@@ -230,20 +213,19 @@ html {
 
   .modal__body,
   .alert-dialog__body {
-    @apply text-base;
+    @apply text-sm;
   }
 
   /* Pop-up messages ("Payment added"). */
   .toast__title {
-    @apply text-base font-semibold;
+    @apply text-sm font-semibold;
   }
 }
 
 /* Signed-in pages sit beside the sidebar on wide screens, so they choose their layout by the
-   width they get, not by the screen width. Use page-md: and page-lg: where you would use md:
-   and lg: on those pages. The page area is the "page" container in AppLayout. The sizes are
-   in rem, so they grow with the text: 32rem, 44rem and 60rem are 576px, 792px and 1080px
-   at 18px text. A layout switches when its content fits, not at a fixed number of pixels.
+   width they get, not by the screen width. Use page-sm:, page-md: and page-lg: where you
+   would use sm:, md: and lg: on those pages. The page area is the "page" container in
+   AppLayout. 32rem, 44rem and 60rem are 512px, 704px and 960px of page width.
    Keep them in this order: a later one wins over an earlier one. */
 @custom-variant page-sm {
   @container page (width >= 32rem) {

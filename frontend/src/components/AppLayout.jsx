@@ -116,7 +116,7 @@ function Sidebar({ pillId, onNavigate }) {
                 to={to}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `relative flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-base outline-none transition-colors focus-visible:status-focused ${
+                  `relative flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-sm outline-none transition-colors focus-visible:status-focused ${
                     isActive ? 'font-semibold text-accent-soft-foreground' : 'font-medium text-foreground hover:bg-default'
                   }`
                 }
@@ -131,7 +131,7 @@ function Sidebar({ pillId, onNavigate }) {
                       />
                     )}
                     {/* The darker "soft" accent stays readable on the tinted highlight. */}
-                    <Icon className="relative size-6 shrink-0" aria-hidden="true" />
+                    <Icon className="relative size-5 shrink-0" aria-hidden="true" />
                     <span className="relative">{label}</span>
                   </>
                 )}
@@ -173,8 +173,8 @@ function Account() {
           <Avatar.Fallback>{initials(user.name)}</Avatar.Fallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate text-base font-semibold">{user.name}</p>
-          <p className="truncate text-sm text-muted">{user.email}</p>
+          <p className="truncate text-sm font-semibold">{user.name}</p>
+          <p className="truncate text-xs text-muted">{user.email}</p>
         </div>
       </div>
       <PendingButton

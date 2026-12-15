@@ -72,9 +72,9 @@ export default function Dashboard() {
                   </div>
                   <div>
                     <p className="text-3xl font-semibold tabular-nums">{data.types[key].count}</p>
-                    <p className="text-base font-medium">{plural}</p>
+                    <p className="text-sm font-medium">{plural}</p>
                   </div>
-                  <p className="truncate text-sm text-muted">{formatMoney(data.types[key].value)} total</p>
+                  <p className="truncate text-xs text-muted">{formatMoney(data.types[key].value)} total</p>
                 </Card.Content>
               </Card>
             </Link>
@@ -93,9 +93,9 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <p className="text-3xl font-semibold tabular-nums">{data.people_count}</p>
-                  <p className="text-base font-medium">People</p>
+                  <p className="text-sm font-medium">People</p>
                 </div>
-                <p className="truncate text-sm text-muted">Partners in your properties</p>
+                <p className="truncate text-xs text-muted">Partners in your properties</p>
               </Card.Content>
             </Card>
           </Link>
@@ -105,7 +105,7 @@ export default function Dashboard() {
       <motion.div variants={item} initial="hidden" animate="show" className="mt-4">
         <Card>
           <Card.Header>
-            <CardTitle className="text-lg font-semibold">Money</CardTitle>
+            <CardTitle className="text-base font-semibold">Money</CardTitle>
             <Card.Description>All properties together.</Card.Description>
           </Card.Header>
           <Card.Content className="gap-5">
@@ -115,7 +115,7 @@ export default function Dashboard() {
               <Stat size="xl" label="Still due" value={formatMoney(totals.pending)} hint={formatInWords(totals.pending)} tone={totals.pending > 0 ? 'warning' : 'success'} />
             </div>
             <ProgressBar aria-label="Money collected" value={collectedPercent} color="success">
-              <div className="mb-2 flex justify-between text-sm text-muted">
+              <div className="mb-2 flex justify-between text-xs text-muted">
                 <span>Collected from partners</span>
                 <span className="font-medium text-foreground tabular-nums">{collectedPercent}%</span>
               </div>
@@ -123,7 +123,7 @@ export default function Dashboard() {
                 <ProgressBar.Fill />
               </ProgressBar.Track>
             </ProgressBar>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-base">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               <span><strong className="tabular-nums">{status.paid}</strong> <span className="text-muted">partners paid in full</span></span>
               <span><strong className="tabular-nums">{status.partial}</strong> <span className="text-muted">paid part</span></span>
               <span><strong className="tabular-nums">{status.unpaid}</strong> <span className="text-muted">paid nothing yet</span></span>
@@ -136,12 +136,12 @@ export default function Dashboard() {
         <motion.div variants={item} initial="hidden" animate="show">
           <Card className="h-full">
             <Card.Header>
-              <CardTitle className="text-lg font-semibold">Still has to pay</CardTitle>
+              <CardTitle className="text-base font-semibold">Still has to pay</CardTitle>
               <Card.Description>Partners with the most money left to pay.</Card.Description>
             </Card.Header>
             <Card.Content>
               {data.pending_partners.length === 0 ? (
-                <p className="py-6 text-center text-base text-muted">Everyone has paid their share.</p>
+                <p className="py-6 text-center text-sm text-muted">Everyone has paid their share.</p>
               ) : (
                 <ul className="-mx-2 divide-y divide-separator">
                   {data.pending_partners.map((partner) => (
@@ -149,11 +149,11 @@ export default function Dashboard() {
                       <Link to={`/properties/${partner.property_id}`} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-default/50">
                         <PersonAvatar person={partner.person} size="sm" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-base font-medium">{partner.person.name}</p>
-                          <p className="truncate text-sm text-muted">{partner.property.title}</p>
+                          <p className="truncate text-sm font-medium">{partner.person.name}</p>
+                          <p className="truncate text-xs text-muted">{partner.property.title}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-base font-semibold text-warning tabular-nums">{formatMoney(partner.remaining_amount)}</p>
+                          <p className="text-sm font-semibold text-warning tabular-nums">{formatMoney(partner.remaining_amount)}</p>
                           <StatusChip status={partner.status} />
                         </div>
                       </Link>
@@ -168,12 +168,12 @@ export default function Dashboard() {
         <motion.div variants={item} initial="hidden" animate="show">
           <Card className="h-full">
             <Card.Header>
-              <CardTitle className="text-lg font-semibold">Latest payments</CardTitle>
+              <CardTitle className="text-base font-semibold">Latest payments</CardTitle>
               <Card.Description>The last money that came in.</Card.Description>
             </Card.Header>
             <Card.Content>
               {data.recent_payments.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-6 text-center text-base text-muted">
+                <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-muted">
                   <ReceiptText className="size-6" aria-hidden="true" />
                   No payments recorded yet.
                 </div>
@@ -184,12 +184,12 @@ export default function Dashboard() {
                       <Link to={`/properties/${payment.partner.property_id}`} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-default/50">
                         <PersonAvatar person={payment.partner.person} size="sm" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-base font-medium">{payment.partner.person.name}</p>
-                          <p className="truncate text-sm text-muted">
+                          <p className="truncate text-sm font-medium">{payment.partner.person.name}</p>
+                          <p className="truncate text-xs text-muted">
                             {payment.partner.property.title} · {formatDate(payment.paid_on)}
                           </p>
                         </div>
-                        <p className="text-base font-semibold text-success tabular-nums">+{formatMoney(payment.amount)}</p>
+                        <p className="text-sm font-semibold text-success tabular-nums">+{formatMoney(payment.amount)}</p>
                       </Link>
                     </li>
                   ))}

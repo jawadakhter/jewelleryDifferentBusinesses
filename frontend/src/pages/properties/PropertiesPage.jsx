@@ -85,7 +85,7 @@ export default function PropertiesPage() {
               {[{ key: 'all', plural: 'All' }, ...PROPERTY_TYPES].map(({ key, plural }) => (
                 <Tabs.Tab key={key} id={key} className="whitespace-nowrap">
                   {plural}
-                  <span className="ms-1.5 text-sm text-muted tabular-nums">{counts[key]}</span>
+                  <span className="ms-1.5 text-xs text-muted tabular-nums">{counts[key]}</span>
                   <Tabs.Indicator />
                 </Tabs.Tab>
               ))}
@@ -152,8 +152,8 @@ function PropertyCard({ property }) {
           {/* The name gets the whole width, on two lines if it needs them. The type is
               written under it, next to the place. */}
           <div className="min-w-0 flex-1">
-            <CardTitle className="line-clamp-2 text-lg font-semibold wrap-break-word">{property.title}</CardTitle>
-            <Card.Description className="flex min-w-0 items-center gap-1 text-base">
+            <CardTitle className="line-clamp-2 text-base font-semibold wrap-break-word">{property.title}</CardTitle>
+            <Card.Description className="flex min-w-0 items-center gap-1 text-sm">
               <span className="shrink-0 font-medium text-foreground">{type.label}</span>
               {property.location && (
                 <>
@@ -169,7 +169,7 @@ function PropertyCard({ property }) {
         <Card.Content className="gap-3">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-xl font-semibold tabular-nums">{formatMoney(property.total_price)}</span>
-            {property.size && <span className="truncate text-sm text-muted">{property.size}</span>}
+            {property.size && <span className="truncate text-xs text-muted">{property.size}</span>}
           </div>
 
           <ProgressBar aria-label="Money collected" value={collected} size="sm" color={collected >= 100 ? 'success' : 'accent'}>
@@ -178,7 +178,7 @@ function PropertyCard({ property }) {
             </ProgressBar.Track>
           </ProgressBar>
 
-          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm font-medium">
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs font-medium">
             <span className="text-success">{formatMoney(totals.paid_total)} paid</span>
             <span className={totals.pending_total > 0 ? 'text-warning' : 'text-muted'}>
               {totals.pending_total > 0 ? `${formatMoney(totals.pending_total)} due` : 'Nothing due'}
@@ -188,7 +188,7 @@ function PropertyCard({ property }) {
 
         <Card.Footer className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {partners.length === 0 ? (
-            <span className="text-sm text-muted">No partners added</span>
+            <span className="text-xs text-muted">No partners added</span>
           ) : (
             <div className="flex items-center">
               <div className="flex -space-x-2">
@@ -196,10 +196,10 @@ function PropertyCard({ property }) {
                   <PersonAvatar key={partner.id} person={partner.person} size="sm" className="ring-2 ring-surface" />
                 ))}
               </div>
-              {extraPartners > 0 && <span className="ms-2 text-sm text-muted">+{extraPartners}</span>}
+              {extraPartners > 0 && <span className="ms-2 text-xs text-muted">+{extraPartners}</span>}
             </div>
           )}
-          <span className="text-sm whitespace-nowrap text-muted">
+          <span className="text-xs whitespace-nowrap text-muted">
             {totals.partners_count} {totals.partners_count === 1 ? 'partner' : 'partners'}
           </span>
         </Card.Footer>

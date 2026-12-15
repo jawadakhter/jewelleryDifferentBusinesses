@@ -93,8 +93,8 @@ function PropertyForm({ property }) {
                         className="absolute top-2 right-2 size-5 opacity-0 transition-opacity group-data-selected:opacity-100"
                         aria-hidden="true"
                       />
-                      <Icon className="size-7" aria-hidden="true" />
-                      <span className="text-base font-semibold text-foreground">{label}</span>
+                      <Icon className="size-6" aria-hidden="true" />
+                      <span className="text-sm font-semibold text-foreground">{label}</span>
                     </Radio.Content>
                   </Radio>
                 ))}

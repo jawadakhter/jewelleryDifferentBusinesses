@@ -97,7 +97,7 @@ function PersonForm({ person }) {
       <Form onSubmit={handleSubmit} validationErrors={errors} className="flex flex-col gap-5">
         <Card>
           <Card.Header>
-            <CardTitle className="text-lg font-semibold">Details</CardTitle>
+            <CardTitle className="text-base font-semibold">Details</CardTitle>
           </Card.Header>
           <Card.Content>
             <div className="grid grid-cols-1 gap-6 page-sm:grid-cols-2 page-lg:grid-cols-3">
@@ -132,7 +132,7 @@ function PersonForm({ person }) {
 
         <Card>
           <Card.Header>
-            <CardTitle className="text-lg font-semibold">Photos</CardTitle>
+            <CardTitle className="text-base font-semibold">Photos</CardTitle>
             <Card.Description>All optional. Big phone photos are made smaller before upload.</Card.Description>
           </Card.Header>
           <Card.Content>

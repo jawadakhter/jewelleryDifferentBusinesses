@@ -33,14 +33,14 @@ export function PageHeader({ title, description, back, actions }) {
           // Underlined and in the link colour, so it is plainly a way back.
           <Link
             to={back.to}
-            className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-lg text-base font-medium text-link underline underline-offset-4 outline-none hover:text-foreground focus-visible:status-focused"
+            className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-link underline underline-offset-4 outline-none hover:text-foreground focus-visible:status-focused"
           >
             <ArrowLeft className="size-5" aria-hidden="true" />
             {back.label}
           </Link>
         )}
         <h1 className="text-2xl font-semibold tracking-tight text-balance wrap-break-word sm:text-3xl">{title}</h1>
-        {description && <div className="mt-1 text-base text-muted">{description}</div>}
+        {description && <div className="mt-1 text-sm text-muted">{description}</div>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
     </div>
@@ -114,8 +114,8 @@ export function EmptyState({ icon: Icon, title, description, action }) {
       <span className="mb-4 grid size-12 place-items-center rounded-full bg-accent-soft text-accent">
         <Icon className="size-6" aria-hidden="true" />
       </span>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {description && <p className="mt-1 max-w-md text-base text-balance text-muted">{description}</p>}
+      <h2 className="text-base font-semibold">{title}</h2>
+      {description && <p className="mt-1 max-w-md text-sm text-balance text-muted">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   )
@@ -123,7 +123,7 @@ export function EmptyState({ icon: Icon, title, description, action }) {
 
 export function LoadingState({ label = 'Loading…' }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 py-20 text-base text-muted appear-late" role="status">
+    <div className="flex flex-col items-center justify-center gap-3 py-20 text-sm text-muted appear-late" role="status">
       <Spinner />
       {label}
     </div>
@@ -157,7 +157,7 @@ const STAT_TONES = {
   danger: 'text-danger',
   accent: 'text-accent',
 }
-const STAT_SIZES = { md: 'text-base sm:text-lg', lg: 'text-lg sm:text-xl', xl: 'text-xl sm:text-2xl' }
+const STAT_SIZES = { md: 'text-sm sm:text-base', lg: 'text-base sm:text-lg', xl: 'text-lg sm:text-xl' }
 
 // For `adapt`: label and value side by side while the nearest @container is narrower
 // than the given size, stacked from that size on. Written out in full for Tailwind.
@@ -176,10 +176,10 @@ export function Stat({ label, value, hint, tone = 'default', size = 'lg', adapt,
   return (
     <div className={`min-w-0 ${layout?.root ?? ''} ${className}`}>
       {/* Normal case: small capitals are harder to read than ordinary words. */}
-      <p className="shrink-0 text-sm font-medium text-muted">{label}</p>
+      <p className="shrink-0 text-xs font-medium text-muted">{label}</p>
       <div className={`min-w-0 ${layout?.value ?? 'mt-1'}`}>
         <p className={`font-semibold tabular-nums wrap-anywhere ${STAT_SIZES[size]} ${STAT_TONES[tone]}`}>{value}</p>
-        {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
+        {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
       </div>
     </div>
   )
