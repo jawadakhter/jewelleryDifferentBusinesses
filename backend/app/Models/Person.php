@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\PersonFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Person extends Model
 {
-    /** @use HasFactory<\Database\Factories\PersonFactory> */
+    /** @use HasFactory<PersonFactory> */
     use HasFactory;
 
     /**
@@ -20,6 +21,16 @@ class Person extends Model
         'photo' => 'photo_path',
         'cnic_front' => 'cnic_front_path',
         'cnic_back' => 'cnic_back_path',
+    ];
+
+    /**
+     * Longest side of each saved image, in pixels (they are saved as WebP). A face photo
+     * is shown small; a CNIC is shown large and its small print must stay readable.
+     */
+    public const IMAGE_MAX_SIDE = [
+        'photo' => 640,
+        'cnic_front' => 1600,
+        'cnic_back' => 1600,
     ];
 
     protected $fillable = [

@@ -22,7 +22,7 @@ npm run lint
 - `src/lib/api.js`: fetch wrapper for JSON and file uploads. It adds the Bearer token, turns API errors into `ApiError`, and logs out when the token stops working.
 - `src/lib/queries.js`: the query client, query keys, data hooks (`useProperties`, `useProperty`, `usePeople`, `usePerson`, `useDashboard`), `usePrefetch` (starts loading a page when the pointer reaches its card), and `useApiMutation`.
 - `src/lib/format.js`: money (`Rs 1,500,000`), lakh and crore, dates, CNIC format.
-- `src/lib/image.js`: shrinks photos in the browser before upload.
+- `src/lib/image.js`: shrinks photos in the browser before upload, as WebP where the browser can make it (the server saves every photo as WebP in any case).
 - `src/lib/constants.js`: property types and payment status labels.
 - `src/lib/toast.js`: pop-up messages (`toast.success`, `toast.danger`) that stay on screen longer than HeroUI's 4 seconds. Import `toast` from here, not from HeroUI.
 - `src/auth/`: `AuthProvider` (login, logout, loads the user on refresh) and the `useAuth()` hook.

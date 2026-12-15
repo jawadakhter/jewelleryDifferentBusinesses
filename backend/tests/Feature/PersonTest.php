@@ -60,6 +60,77 @@ class PersonTest extends TestCase
         Storage::disk('local')->assertExists([$person->photo_path, $person->cnic_front_path, $person->cnic_back_path]);
         $this->assertStringStartsWith('people/', $person->photo_path);
         $this->assertNotNull($response->json('data.photo_url'));
+
+        foreach ([$person->photo_path, $person->cnic_front_path, $person->cnic_back_path] as $path) {
+            $this->assertStringEndsWith('.webp', $path);
+            $this->assertSame(IMAGETYPE_WEBP, getimagesize(Storage::disk('local')->path($path))[2]);
+        }
+    }
+
+    public function test_photos_are_scaled_down_but_never_up(): void
+    {
+        Storage::fake('local');
+
+        $this->post('/api/people', [
+            'name' => 'Ahmed Raza',
+            'photo' => UploadedFile::fake()->image('me.jpg', 2000, 1500),
+            'cnic_front' => UploadedFile::fake()->image('front.png', 3000, 2000),
+            'cnic_back' => UploadedFile::fake()->image('back.webp', 300, 200),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $person = Person::firstOrFail();
+        $this->assertSame([640, 480], $this->sizeOf($person->photo_path));
+        $this->assertSame([1600, 1067], $this->sizeOf($person->cnic_front_path));
+        $this->assertSame([300, 200], $this->sizeOf($person->cnic_back_path));
+    }
+
+    public function test_a_phone_photo_is_turned_upright(): void
+    {
+        Storage::fake('local');
+
+        // A 40x20 JPEG whose camera note says "turn a quarter clockwise to view" (EXIF orientation 6).
+        $image = imagecreatetruecolor(40, 20);
+        ob_start();
+        imagejpeg($image);
+        $jpeg = ob_get_clean();
+        $tiff = "MM\x00\x2A\x00\x00\x00\x08\x00\x01\x01\x12\x00\x03\x00\x00\x00\x01\x00\x06\x00\x00\x00\x00\x00\x00";
+        $exif = "Exif\x00\x00".$tiff;
+        $jpeg = substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($jpeg, 2);
+
+        $this->post('/api/people', [
+            'name' => 'Ahmed Raza',
+            'photo' => UploadedFile::fake()->createWithContent('phone.jpg', $jpeg),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $this->assertSame([20, 40], $this->sizeOf(Person::firstOrFail()->photo_path));
+    }
+
+    public function test_a_picture_with_too_many_pixels_is_refused(): void
+    {
+        Storage::fake('local');
+
+        // Only the start of a PNG, saying it is 8000x8000 (64 megapixels).
+        $png = "\x89PNG\r\n\x1A\n".pack('N', 13).'IHDR'.pack('NN', 8000, 8000)."\x08\x02\x00\x00\x00".pack('N', 0);
+
+        $this->post('/api/people', [
+            'name' => 'Ahmed Raza',
+            'photo' => UploadedFile::fake()->createWithContent('huge.png', $png),
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['photo' => 'too large']);
+
+        $this->assertSame(0, Person::count());
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    /**
+     * @return array{int, int} width and height of a stored image
+     */
+    private function sizeOf(string $path): array
+    {
+        $size = getimagesize(Storage::disk('local')->path($path));
+
+        return [$size[0], $size[1]];
     }
 
     public function test_cnic_must_be_13_digits_and_unique(): void

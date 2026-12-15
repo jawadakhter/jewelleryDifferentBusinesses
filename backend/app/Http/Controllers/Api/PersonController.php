@@ -5,12 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PersonResource;
 use App\Models\Person;
+use App\Support\WebpImage;
+use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class PersonController extends Controller
 {
@@ -92,7 +97,13 @@ class PersonController extends Controller
     {
         $request->merge(['cnic' => $this->normalizeCnic($request->input('cnic'))]);
 
-        $image = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
+        $notTooManyPixels = function (string $attribute, mixed $value, Closure $fail) {
+            if ($value instanceof UploadedFile && WebpImage::pixels($value->getRealPath()) > WebpImage::MAX_PIXELS) {
+                $fail('The :attribute is too large. Please use a picture under 40 megapixels.');
+            }
+        };
+
+        $image = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', $notTooManyPixels];
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -125,13 +136,15 @@ class PersonController extends Controller
     }
 
     /**
-     * Store new uploads and clear removed images on the model (not saved yet).
+     * Store new uploads as small WebP files and clear removed images on the model (not
+     * saved yet). If one picture cannot be read, nothing is kept and that field gets an error.
      *
      * @return list<string> old files to delete once the model is saved
      */
     private function applyImages(Request $request, Person $person): array
     {
         $oldFiles = [];
+        $newFiles = [];
 
         foreach (Person::IMAGES as $field => $column) {
             $replace = $request->hasFile($field);
@@ -144,7 +157,21 @@ class PersonController extends Controller
                 $oldFiles[] = $person->{$column};
             }
 
-            $person->{$column} = $replace ? $request->file($field)->store('people', 'local') : null;
+            if (! $replace) {
+                $person->{$column} = null;
+
+                continue;
+            }
+
+            try {
+                $person->{$column} = $newFiles[] = WebpImage::store($request->file($field), 'people', Person::IMAGE_MAX_SIDE[$field]);
+            } catch (RuntimeException) {
+                Storage::disk('local')->delete($newFiles);
+
+                throw ValidationException::withMessages([
+                    $field => 'This picture could not be read. Please choose a JPG, PNG or WebP photo.',
+                ]);
+            }
         }
 
         return $oldFiles;

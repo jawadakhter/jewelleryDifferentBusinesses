@@ -49,7 +49,7 @@ The people who use the portal are mostly over 50, so being easy to see and use c
 - React and the router are in a separate file that the browser keeps cached between app updates.
 - The browser connects to the API server while the app's files download, and remembers the server's CORS answer for 2 hours. Without that, every API call costs two trips to the server instead of one.
 - The Poppins font comes with the app (no Google Fonts request), and the first screen preloads it.
-- Before upload, the browser shrinks face photos to 640px and CNIC photos to 1600px. Lists download photos only when they scroll into view.
+- Before upload, the browser shrinks face photos to 640px and CNIC photos to 1600px (as WebP where it can). Lists download photos only when they scroll into view.
 - A property or person page starts loading as soon as the pointer reaches its card.
 - Backend: outside production, Laravel throws an error when a list loads related rows one by one (the "N+1" problem), so slow queries get caught early.
 
@@ -109,7 +109,8 @@ The live site does not use this password. The deploy script made its admin login
 
 - Photos are saved inside the project in `backend/storage/app/private/people/`. Git ignores this folder, so back it up together with `backend/database/database.sqlite`.
 - The folder is not public. The API sends each photo as a signed link that stops working after 1–2 hours, and the app gets new links each time it loads the data.
-- Accepted: JPG, PNG and WebP, up to 5 MB each. The browser shrinks big phone photos before uploading them.
+- Accepted: JPG, PNG and WebP, up to 5 MB and 40 megapixels each. The browser shrinks big phone photos before uploading them.
+- Every photo is saved as an optimised WebP file (`backend/app/Support/WebpImage.php`, PHP's GD extension with WebP): turned upright the way the phone held it, at most 640px (face photo) or 1600px (CNIC) on its longest side, quality 82, and without the camera's extra data such as the place it was taken.
 - Deleting a person or replacing a photo deletes the old file.
 
 ## API
