@@ -21,10 +21,11 @@ Live: https://businessportal.178-104-185-121.sslip.io (same server as the Saad J
 **Jointly bought properties**
 
 - **Properties**: plots, houses and shops, each with its total price, location, size, purchase date and notes. You can filter the list by type and search it.
-- **Partners**: add the people who bought a property together, with the share each one will pay. **Divide equally** splits the price between them. A warning shows when the shares add up to less or more than the price.
+- **Partners**: add the people who bought a property together, with the total amount each one has to pay (**Total to pay** on the screen; **Change amount** in a partner's **More** menu changes it). **Divide equally** splits the price between them. A warning shows when these amounts add up to less or more than the price.
 - **Payments**: record every payment a partner makes (amount, date, note). Each partner shows what they paid and what is left, plus a status: *Paid*, *Partly paid* or *Not paid*.
 - **People**: name, phone, photo, CNIC number, and photos of the CNIC front and back. Only the name is required.
 - **Dashboard**: how many plots, houses and shops there are, the money collected and still due, who still has to pay the most, and the latest payments.
+- **Reports**: a **Properties report** (each property's price, money collected and still due, and its status) and a **People report** (what each person has to pay, has paid and still owes, over all their properties). Filter by type or by who still has to pay, search, and choose **Totals only** or a line for each partner / property. **Print** gives a clean landscape page with the date and filters at the top; **Download for Excel** saves a CSV file that Excel opens directly, with plain numbers that can be added up.
 - A sidebar with the brand, the page links, who is signed in and a **Log out** button. On screens narrower than 1024px it slides in from the **Menu** button in the top bar.
 - Works on phones: the slide-in menu, and dialogs that open as sheets from the bottom. Checked on screens from 320px phones to 1920px monitors. Nothing scrolls sideways, and amounts are never cut off: on narrow cards each amount gets its own line.
 

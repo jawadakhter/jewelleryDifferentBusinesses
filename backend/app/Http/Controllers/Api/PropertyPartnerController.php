@@ -14,6 +14,9 @@ use Illuminate\Validation\ValidationException;
 
 class PropertyPartnerController extends Controller
 {
+    /** Field names in error messages, in the words the screens use. */
+    private const ATTRIBUTES = ['share_amount' => 'amount to pay', 'person_id' => 'person'];
+
     /**
      * Add a person to a property with the amount they agreed to pay.
      */
@@ -29,7 +32,7 @@ class PropertyPartnerController extends Controller
             'share_amount' => ['required', 'integer', 'min:0', 'max:999999999999'],
         ], [
             'person_id.unique' => 'This person is already a partner in this property.',
-        ]);
+        ], self::ATTRIBUTES);
 
         $partner = $property->partners()->create($data);
 
@@ -43,7 +46,7 @@ class PropertyPartnerController extends Controller
     {
         $partner->update($request->validate([
             'share_amount' => ['required', 'integer', 'min:0', 'max:999999999999'],
-        ]));
+        ], [], self::ATTRIBUTES));
 
         return new PropertyPartnerResource($partner->load('person', 'payments'));
     }

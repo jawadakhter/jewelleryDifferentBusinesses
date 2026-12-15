@@ -1,6 +1,6 @@
 import { Avatar, Button, Drawer, Toast } from '@heroui/react'
 import { motion } from 'framer-motion'
-import { Building2, LayoutDashboard, LogOut, Menu, Users } from 'lucide-react'
+import { Building2, FileText, LayoutDashboard, LogOut, Menu, Users } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/context'
@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/properties', label: 'Properties', icon: Building2 },
   { to: '/people', label: 'People', icon: Users },
+  { to: '/reports', label: 'Reports', icon: FileText },
 ]
 
 // From this width (Tailwind's lg) the sidebar stays on screen. Narrower screens get a
@@ -47,14 +48,14 @@ export default function AppLayout() {
   }, [])
 
   return (
-    <div className="min-h-dvh lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-border bg-surface lg:flex">
+    <div className="min-h-dvh lg:pl-64 print:pl-0">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-border bg-surface lg:flex print:hidden!">
         <Sidebar pillId="sidebar-pill" />
       </aside>
 
       {/* Narrower screens: a top bar whose button slides the sidebar in. The button says
           "Menu" in words: a bare three-line icon means nothing to many older users. */}
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/95 px-3 backdrop-blur-md sm:px-4 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/95 px-3 backdrop-blur-md sm:px-4 lg:hidden print:hidden!">
         <Drawer isOpen={menuOpen} onOpenChange={setMenuOpen}>
           <Button variant="outline" aria-label="Open menu" className="shrink-0 px-4">
             <Menu className="size-5" aria-hidden="true" />
@@ -76,7 +77,7 @@ export default function AppLayout() {
           (see index.css). Pages use the full width, so forms and lists do not sit in a narrow
           strip with empty space on both sides. The cap only matters on screens about 2500px
           wide and up. */}
-      <main className="@container/page mx-auto max-w-[120rem] px-4 pt-6 pb-16 sm:px-6 md:pt-8 lg:px-8 lg:pt-10">
+      <main className="@container/page mx-auto max-w-[120rem] px-4 pt-6 pb-16 sm:px-6 md:pt-8 lg:px-8 lg:pt-10 print:max-w-none print:p-0">
         <motion.div
           key={section}
           initial={{ opacity: 0, y: 10 }}

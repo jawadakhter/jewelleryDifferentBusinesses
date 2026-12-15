@@ -14,6 +14,7 @@ const loaders = {
   PeoplePage: () => import('./people/PeoplePage'),
   PersonDetailPage: () => import('./people/PersonDetailPage'),
   PersonFormPage: () => import('./people/PersonFormPage'),
+  ReportsPage: () => import('./reports/ReportsPage'),
 }
 
 export const AppLayout = lazy(loaders.AppLayout)
@@ -25,6 +26,7 @@ export const PropertyFormPage = lazy(loaders.PropertyFormPage)
 export const PeoplePage = lazy(loaders.PeoplePage)
 export const PersonDetailPage = lazy(loaders.PersonDetailPage)
 export const PersonFormPage = lazy(loaders.PersonFormPage)
+export const ReportsPage = lazy(loaders.ReportsPage)
 
 /** Start downloading the frame now, while the app checks a saved login with the server. */
 export function preloadLayout() {

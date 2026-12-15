@@ -15,6 +15,7 @@ import {
   PropertiesPage,
   PropertyDetailPage,
   PropertyFormPage,
+  ReportsPage,
   preloadLayout,
 } from './pages'
 
@@ -45,6 +46,8 @@ export default function App() {
                   <Route path="/people/new" element={<PersonFormPage />} />
                   <Route path="/people/:id" element={<PersonDetailPage />} />
                   <Route path="/people/:id/edit" element={<PersonFormPage />} />
+
+                  <Route path="/reports" element={<ReportsPage />} />
                 </Route>
               </Route>
 

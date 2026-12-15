@@ -141,7 +141,7 @@ export default function Dashboard() {
             </Card.Header>
             <Card.Content>
               {data.pending_partners.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted">Everyone has paid their share.</p>
+                <p className="py-6 text-center text-sm text-muted">Everyone has paid in full.</p>
               ) : (
                 <ul className="-mx-2 divide-y divide-separator">
                   {data.pending_partners.map((partner) => (

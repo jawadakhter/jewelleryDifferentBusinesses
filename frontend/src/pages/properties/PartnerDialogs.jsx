@@ -192,7 +192,7 @@ function AddPartnerForm({ property, onDone }) {
         </Tabs>
 
         <div className="flex flex-col gap-2">
-          <MoneyField label="Share (amount this person will pay)" name="share_amount" value={share} onChange={setShare} isRequired />
+          <MoneyField label="Total amount this person has to pay" name="share_amount" value={share} onChange={setShare} isRequired />
           {unassigned > 0 && share !== unassigned && (
             <button type="button" className="min-h-10 self-start rounded text-xs font-medium text-link underline underline-offset-4 outline-none hover:text-foreground focus-visible:status-focused" onClick={() => setShare(unassigned)}>
               Use the unassigned {formatMoney(unassigned)}
@@ -207,12 +207,12 @@ function AddPartnerForm({ property, onDone }) {
 }
 
 /* ---------------------------- */
-/* Change a partner's share.     */
+/* Change how much a partner has to pay. */
 /* ---------------------------- */
 
 export function ShareModal({ partner, isOpen, onOpenChange }) {
   return (
-    <FormModal isOpen={isOpen} onOpenChange={onOpenChange} title="Change share">
+    <FormModal isOpen={isOpen} onOpenChange={onOpenChange} title="Change amount">
       {partner && <ShareForm partner={partner} onDone={() => onOpenChange(false)} />}
     </FormModal>
   )
@@ -228,7 +228,7 @@ function ShareForm({ partner, onDone }) {
       { share_amount: share ?? 0 },
       {
         onSuccess: () => {
-          toast.success('Share updated')
+          toast.success('Amount updated')
           onDone()
         },
         onError: (err) => !Object.keys(err.errors ?? {}).length && toast.danger(err.message),
@@ -246,9 +246,9 @@ function ShareForm({ partner, onDone }) {
             <p className="text-sm text-muted">Paid so far: {formatMoney(partner.paid_amount)}</p>
           </div>
         </div>
-        <MoneyField label="Share (amount this person will pay)" name="share_amount" value={share} onChange={setShare} isRequired autoFocus />
+        <MoneyField label="Total amount this person has to pay" name="share_amount" value={share} onChange={setShare} isRequired autoFocus />
       </Modal.Body>
-      <FormFooter onCancel={onDone} isPending={save.isPending} icon={<Save className="size-4" aria-hidden="true" />} label="Save share" />
+      <FormFooter onCancel={onDone} isPending={save.isPending} icon={<Save className="size-4" aria-hidden="true" />} label="Save amount" />
     </Form>
   )
 }
@@ -293,10 +293,10 @@ function PaymentForm({ partner, onDone }) {
           <div className="min-w-0 text-sm">
             <p className="truncate text-base font-semibold">{partner.person.name}</p>
             <p className="text-muted">
-              Share {formatMoney(partner.share_amount)} · Paid {formatMoney(partner.paid_amount)}
+              To pay {formatMoney(partner.share_amount)} · Paid {formatMoney(partner.paid_amount)}
             </p>
             <p className={`font-medium ${partner.remaining_amount > 0 ? 'text-warning' : 'text-success'}`}>
-              {partner.remaining_amount > 0 ? `Left to pay: ${formatMoney(partner.remaining_amount)}` : 'Share fully paid'}
+              {partner.remaining_amount > 0 ? `Left to pay: ${formatMoney(partner.remaining_amount)}` : 'Fully paid'}
             </p>
           </div>
         </div>

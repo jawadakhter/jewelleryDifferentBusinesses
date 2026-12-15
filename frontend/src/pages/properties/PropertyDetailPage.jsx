@@ -138,7 +138,7 @@ export default function PropertyDetailPage() {
               tone={totals.pending_total > 0 ? 'warning' : 'success'}
               adapt="xs"
             />
-            <Stat label="Partners" value={partnerCount} hint={`Shares: ${formatMoney(totals.shares_total)}`} adapt="xs" />
+            <Stat label="Partners" value={partnerCount} hint={`They pay in all: ${formatMoney(totals.shares_total)}`} adapt="xs" />
           </div>
           <ProgressBar aria-label="Money collected" value={Math.min(collected, 100)} color={collected >= 100 ? 'success' : 'accent'}>
             <ProgressBar.Track>
@@ -153,7 +153,7 @@ export default function PropertyDetailPage() {
           <Alert.Indicator />
           <Alert.Content>
             <Alert.Title>{formatMoney(totals.unassigned_amount)} of the price is not divided yet</Alert.Title>
-            <Alert.Description>The partners' shares add up to less than the price. Change a share or divide the price equally.</Alert.Description>
+            <Alert.Description>What the partners have to pay adds up to less than the price. Change an amount or divide the price equally.</Alert.Description>
           </Alert.Content>
         </Alert>
       )}
@@ -161,8 +161,8 @@ export default function PropertyDetailPage() {
         <Alert status="warning" className="mt-4">
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Title>Shares are {formatMoney(totals.over_assigned_amount)} more than the price</Alert.Title>
-            <Alert.Description>Check the shares below, or change the property's total price.</Alert.Description>
+            <Alert.Title>The partners' amounts are {formatMoney(totals.over_assigned_amount)} more than the price</Alert.Title>
+            <Alert.Description>Check the amounts below, or change the property's total price.</Alert.Description>
           </Alert.Content>
         </Alert>
       )}
@@ -172,7 +172,7 @@ export default function PropertyDetailPage() {
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 id="partners-heading" className="text-lg font-semibold">Partners</h2>
-            <p className="text-sm text-muted">Who put money in, their share, and what they have paid.</p>
+            <p className="text-sm text-muted">Who bought it with you, how much each one has to pay, and what they have paid.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             {partnerCount > 0 && (
@@ -308,10 +308,10 @@ export default function PropertyDetailPage() {
         onConfirm={() => splitEqually.mutate(undefined, { onError: showError })}
       >
         <p>
-          Each of the {partnerCount} partners will get a share of about{' '}
+          Each of the {partnerCount} partners will have to pay about{' '}
           <strong className="text-foreground">{formatMoney(Math.floor(property.total_price / Math.max(partnerCount, 1)))}</strong>.
         </p>
-        <p>This replaces the shares you have now. Payments are not changed.</p>
+        <p>This replaces the amounts they have to pay now. Payments are not changed.</p>
       </ConfirmDialog>
 
       <ConfirmDialog
@@ -395,7 +395,7 @@ function PartnerRow({ partner, totalPrice, onAddPayment, onChangeShare, onOpenPr
         <div className="@container min-w-0 flex-1">
           <div className="grid grid-cols-1 gap-2 @sm:grid-cols-3 @sm:gap-3">
             <Stat
-              label="Share"
+              label="Total to pay"
               value={formatMoney(partner.share_amount)}
               hint={`${percentOf(partner.share_amount, totalPrice)}% of price`}
               size="md"
@@ -443,9 +443,9 @@ function PartnerRow({ partner, totalPrice, onAddPayment, onChangeShare, onOpenPr
                   if (key === 'remove') onRemove()
                 }}
               >
-                <Dropdown.Item id="share" textValue="Change share">
+                <Dropdown.Item id="share" textValue="Change amount">
                   <Pencil className="size-5" aria-hidden="true" />
-                  <Label>Change share</Label>
+                  <Label>Change amount</Label>
                 </Dropdown.Item>
                 <Dropdown.Item id="profile" textValue="Open profile">
                   <Users className="size-5" aria-hidden="true" />

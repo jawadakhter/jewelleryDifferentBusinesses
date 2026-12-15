@@ -39,6 +39,7 @@ npm run lint
   - `Login.jsx` and `Dashboard.jsx`.
   - `properties/`: list, add/edit form, detail page, and the partner and payment dialogs.
   - `people/`: list, add/edit form with photos, detail page.
+  - `reports/`: the Properties and People reports (`ReportsPage.jsx`), and `reportData.js`, which builds their rows from the property and people lists and writes the Excel (CSV) file. A report is a table on a wide page and on paper, cards on a phone.
 - `src/index.css`: Tailwind, the HeroUI styles the app uses, the colour theme, the sizes for older users, and the Poppins font setting. Only the HeroUI components in use are imported; when you use a new one, add its stylesheet to the list there. The status colours (paid, partly paid, not paid) are darker than HeroUI's so text in them stays readable (at least 4.5:1 contrast).
 - `vite.config.js`: puts React and the router in their own cached file, preloads the Poppins files the first screen needs, and adds a `preconnect` to the API server when it is on another address.
 

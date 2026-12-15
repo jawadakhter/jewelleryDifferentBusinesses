@@ -151,7 +151,7 @@ export default function PersonDetailPage() {
         <Card.Content className="@container">
           <div className="grid grid-cols-1 gap-3 @xs:grid-cols-2 @xs:gap-4 @3xl:grid-cols-4">
             <Stat label="Properties" value={summary.properties_count} adapt="xs" />
-            <Stat label="Total share" value={formatMoney(summary.share_total)} adapt="xs" />
+            <Stat label="Total to pay" value={formatMoney(summary.share_total)} adapt="xs" />
             <Stat label="Paid" value={formatMoney(summary.paid_total)} tone="success" adapt="xs" />
             <Stat
               label="Left to pay"
@@ -203,7 +203,7 @@ export default function PersonDetailPage() {
                         {/* One line per amount on a narrow card, three columns once there is room. */}
                         <div className="@container min-w-0 flex-1">
                           <div className="grid grid-cols-1 gap-2 @sm:grid-cols-3 @sm:gap-3">
-                            <Stat label="Share" value={formatMoney(partnership.share_amount)} size="md" adapt="sm" />
+                            <Stat label="Total to pay" value={formatMoney(partnership.share_amount)} size="md" adapt="sm" />
                             <Stat label="Paid" value={formatMoney(partnership.paid_amount)} tone="success" size="md" adapt="sm" />
                             <Stat
                               label="Left"
