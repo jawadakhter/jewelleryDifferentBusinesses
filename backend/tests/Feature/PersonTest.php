@@ -139,7 +139,7 @@ class PersonTest extends TestCase
 
         $this->postJson('/api/people', ['name' => 'A', 'cnic' => '12345'])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['cnic' => 'The CNIC must have 13 digits, like 35202-1234567-1.']);
+            ->assertJsonValidationErrors(['cnic' => 'The CNIC must have 13 digits, like 42101-1234567-1.']);
 
         $this->postJson('/api/people', ['name' => 'B', 'cnic' => '35202 1234567 1'])
             ->assertStatus(422)

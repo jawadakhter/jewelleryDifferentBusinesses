@@ -10,12 +10,14 @@ use App\Models\Payment;
 use App\Models\Person;
 use App\Models\Property;
 use App\Models\PropertyPartner;
+use App\Models\Sale;
 use Illuminate\Http\JsonResponse;
 
 class DashboardController extends Controller
 {
     /**
-     * Counts per property type, money totals, who still has to pay, and the latest payments.
+     * Counts per property type, money totals, who still has to pay, the latest payments,
+     * and the sales totals.
      */
     public function __invoke(): JsonResponse
     {
@@ -57,6 +59,10 @@ class DashboardController extends Controller
 
         $statusCounts = $partners->countBy(fn (PropertyPartner $p) => $p->paymentStatus());
 
+        $sales = Sale::query()->withBreakdown()->get()->map(fn (Sale $sale) => $sale->breakdown()['summary'] + [
+            'sale_price' => $sale->sale_price,
+        ]);
+
         return response()->json([
             'types' => $types,
             'properties_count' => $properties->count(),
@@ -74,6 +80,16 @@ class DashboardController extends Controller
             ],
             'pending_partners' => PropertyPartnerResource::collection($pendingPartners),
             'recent_payments' => PaymentResource::collection($recentPayments),
+            'sales' => [
+                'count' => $sales->count(),
+                'sold_total' => (int) $sales->sum('sale_price'),
+                // Profit or loss of our own properties that were sold (all owners together).
+                'profit' => (int) $sales->sum('profit'),
+                'commission' => (int) $sales->sum('commission_total'),
+                'your_earning' => (int) $sales->sum('your_earning'),
+                'to_receive' => (int) $sales->sum('to_receive'),
+                'left_to_give' => (int) $sales->sum('left_to_give'),
+            ],
         ]);
     }
 }

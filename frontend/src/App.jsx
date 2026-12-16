@@ -6,6 +6,7 @@ import { FullPageLoader, GuestOnly, RequireAuth } from './components/RouteGuards
 import { tokenStore } from './lib/api'
 import { queryClient } from './lib/queries'
 import {
+  AccountPage,
   AppLayout,
   Dashboard,
   Login,
@@ -16,6 +17,9 @@ import {
   PropertyDetailPage,
   PropertyFormPage,
   ReportsPage,
+  SaleDetailPage,
+  SaleFormPage,
+  SalesPage,
   preloadLayout,
 } from './pages'
 
@@ -47,7 +51,13 @@ export default function App() {
                   <Route path="/people/:id" element={<PersonDetailPage />} />
                   <Route path="/people/:id/edit" element={<PersonFormPage />} />
 
+                  <Route path="/sales" element={<SalesPage />} />
+                  <Route path="/sales/new" element={<SaleFormPage />} />
+                  <Route path="/sales/:id" element={<SaleDetailPage />} />
+                  <Route path="/sales/:id/edit" element={<SaleFormPage />} />
+
                   <Route path="/reports" element={<ReportsPage />} />
+                  <Route path="/account" element={<AccountPage />} />
                 </Route>
               </Route>
 

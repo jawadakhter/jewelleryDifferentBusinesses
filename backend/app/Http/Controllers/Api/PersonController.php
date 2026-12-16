@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PersonResource;
 use App\Models\Person;
+use App\Support\Cnic;
 use App\Support\WebpImage;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -95,7 +96,7 @@ class PersonController extends Controller
      */
     private function validatePerson(Request $request, ?Person $person = null): array
     {
-        $request->merge(['cnic' => $this->normalizeCnic($request->input('cnic'))]);
+        $request->merge(['cnic' => Cnic::normalize($request->input('cnic'))]);
 
         $notTooManyPixels = function (string $attribute, mixed $value, Closure $fail) {
             if ($value instanceof UploadedFile && WebpImage::pixels($value->getRealPath()) > WebpImage::MAX_PIXELS) {
@@ -108,7 +109,7 @@ class PersonController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
-            'cnic' => ['nullable', 'string', 'regex:/^\d{5}-\d{7}-\d$/', Rule::unique('people', 'cnic')->ignore($person)],
+            'cnic' => ['nullable', 'string', 'regex:'.Cnic::PATTERN, Rule::unique('people', 'cnic')->ignore($person)],
             'photo' => $image,
             'cnic_front' => $image,
             'cnic_back' => $image,
@@ -117,7 +118,7 @@ class PersonController extends Controller
             'remove_cnic_back' => ['nullable', 'boolean'],
         ], [
             'phone.regex' => 'The phone number can only have digits, spaces, +, - and brackets.',
-            'cnic.regex' => 'The CNIC must have 13 digits, like 35202-1234567-1.',
+            'cnic.regex' => Cnic::MESSAGE,
             'cnic.unique' => 'Another person already has this CNIC number.',
             'photo.max' => 'The photo must not be bigger than 5 MB.',
             'cnic_front.max' => 'The CNIC front photo must not be bigger than 5 MB.',
@@ -175,23 +176,5 @@ class PersonController extends Controller
         }
 
         return $oldFiles;
-    }
-
-    /**
-     * Turn "3520212345671" or "35202 1234567 1" into "35202-1234567-1".
-     */
-    private function normalizeCnic(mixed $cnic): mixed
-    {
-        if (! is_string($cnic)) {
-            return $cnic;
-        }
-
-        $digits = preg_replace('/\D/', '', $cnic);
-
-        if (strlen($digits) !== 13) {
-            return trim($cnic) === '' ? null : $cnic; // let validation report it
-        }
-
-        return substr($digits, 0, 5).'-'.substr($digits, 5, 7).'-'.substr($digits, 12, 1);
     }
 }

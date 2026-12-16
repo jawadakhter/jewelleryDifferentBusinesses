@@ -1,6 +1,6 @@
 import { Avatar, Button, Drawer, Toast } from '@heroui/react'
 import { motion } from 'framer-motion'
-import { Building2, FileText, LayoutDashboard, LogOut, Menu, Users } from 'lucide-react'
+import { Building2, FileText, HandCoins, LayoutDashboard, LogOut, Menu, UserCog, Users } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/context'
@@ -13,7 +13,9 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/properties', label: 'Properties', icon: Building2 },
   { to: '/people', label: 'People', icon: Users },
+  { to: '/sales', label: 'Sales', icon: HandCoins },
   { to: '/reports', label: 'Reports', icon: FileText },
+  { to: '/account', label: 'My account', icon: UserCog },
 ]
 
 // From this width (Tailwind's lg) the sidebar stays on screen. Narrower screens get a

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('type', 20)->index(); // plot, house, shop
             $table->string('title');
             $table->string('location')->nullable();
-            $table->string('size', 100)->nullable(); // e.g. "5 Marla"
+            $table->string('size', 100)->nullable(); // e.g. "120 sq yd"
             $table->unsignedBigInteger('total_price');
             $table->date('purchase_date')->nullable();
             $table->text('notes')->nullable();

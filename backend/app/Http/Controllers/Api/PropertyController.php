@@ -22,6 +22,7 @@ class PropertyController extends Controller
             ->with([
                 'partners' => fn ($query) => $query->withSum('payments as paid_total', 'amount')->orderBy('id'),
                 'partners.person',
+                'sale',
             ])
             ->latest()
             ->latest('id')
@@ -46,6 +47,7 @@ class PropertyController extends Controller
             'partners' => fn ($query) => $query->orderBy('id'),
             'partners.person',
             'partners.payments' => fn ($query) => $query->orderByDesc('paid_on')->orderByDesc('id'),
+            'sale',
         ]);
 
         return new PropertyResource($property);
@@ -59,7 +61,7 @@ class PropertyController extends Controller
     }
 
     /**
-     * Deletes the property together with its partners and payments.
+     * Deletes the property together with its partners, their payments, and its sale.
      */
     public function destroy(Property $property): Response
     {

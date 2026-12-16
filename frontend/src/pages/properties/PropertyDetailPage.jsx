@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Divide,
   HandCoins,
+  Handshake,
   MapPin,
   Pencil,
   Phone,
@@ -41,7 +42,7 @@ export default function PropertyDetailPage() {
   const dialogProps = (name) => ({ isOpen: dialog === name, onOpenChange: (isOpen) => !isOpen && close() })
 
   const deleteProperty = useApiMutation(() => api(`/properties/${id}`, { method: 'DELETE' }), {
-    invalidates: [keys.dashboard, keys.propertyList, ['people']],
+    invalidates: [keys.dashboard, keys.propertyList, ['people'], keys.saleList, keys.cashbook],
     onSuccess: () => {
       toast.success('Property deleted')
       navigate('/properties', { replace: true })
@@ -94,6 +95,11 @@ export default function PropertyDetailPage() {
               <type.icon className="size-4" aria-hidden="true" />
               {type.label}
             </Chip>
+            {property.sale && (
+              <Chip size="lg" variant="soft" color="success">
+                Sold
+              </Chip>
+            )}
             {property.location && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="size-4" aria-hidden="true" /> {property.location}
@@ -113,6 +119,12 @@ export default function PropertyDetailPage() {
         }
         actions={
           <>
+            {!property.sale && (
+              <LinkButton to={`/sales/new?property=${id}`} variant="primary">
+                <Handshake className="size-4" aria-hidden="true" />
+                Record sale
+              </LinkButton>
+            )}
             <LinkButton to={`/properties/${id}/edit`} variant="secondary">
               <Pencil className="size-4" aria-hidden="true" />
               Edit
@@ -124,6 +136,21 @@ export default function PropertyDetailPage() {
           </>
         }
       />
+
+      {property.sale && (
+        <Alert status="success" className="mb-4">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>
+              Sold on {formatDate(property.sale.sold_on)} to {property.sale.buyer_name} for {formatMoney(property.sale.sale_price)}
+            </Alert.Title>
+            <Alert.Description>The profit or loss and each partner’s money back are on the sale’s page.</Alert.Description>
+          </Alert.Content>
+          <LinkButton to={`/sales/${property.sale.id}`} size="sm" variant="secondary" className="shrink-0">
+            Open sale
+          </LinkButton>
+        </Alert>
+      )}
 
       {/* Money summary */}
       <Card>
@@ -354,6 +381,7 @@ export default function PropertyDetailPage() {
           <strong className="text-foreground">{property.title}</strong> will be deleted with its {partnerCount}{' '}
           {partnerCount === 1 ? 'partner' : 'partners'} and {payments.length} {payments.length === 1 ? 'payment' : 'payments'}.
         </p>
+        {property.sale && <p className="font-medium text-danger">Its sale, and the money received and given back for it, will be deleted too.</p>}
         <p>The people stay in your People list.</p>
       </ConfirmDialog>
     </>

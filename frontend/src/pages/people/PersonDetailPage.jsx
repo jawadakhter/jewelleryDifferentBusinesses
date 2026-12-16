@@ -7,8 +7,8 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import { CardTitle, EmptyState, ErrorState, LinkButton, LoadingState, PageHeader, PersonAvatar, Stat, StatusChip } from '../../components/ui'
 import { api } from '../../lib/api'
 import { propertyType } from '../../lib/constants'
-import { formatDate, formatMoney, percentOf } from '../../lib/format'
-import { keys, useApiMutation, usePerson } from '../../lib/queries'
+import { formatDate, formatMoney, percentOf, profitOrLoss } from '../../lib/format'
+import { keys, useApiMutation, usePerson, useSales } from '../../lib/queries'
 import { toast } from '../../lib/toast'
 
 export default function PersonDetailPage() {
@@ -236,6 +236,8 @@ export default function PersonDetailPage() {
         )}
       </section>
 
+      <SalesOfPerson personId={person.id} />
+
       {/* Large photo */}
       <Modal.Backdrop isOpen={Boolean(viewing)} onOpenChange={(isOpen) => !isOpen && setViewing(null)}>
         <Modal.Container size="lg">
@@ -272,5 +274,66 @@ export default function PersonDetailPage() {
         )}
       </ConfirmDialog>
     </>
+  )
+}
+
+/** Properties of this person that were sold: what they paid, their profit and their money back. */
+function SalesOfPerson({ personId }) {
+  const { data: sales } = useSales()
+  const lines = (sales ?? []).flatMap((sale) =>
+    sale.partners.filter((line) => line.person_id === personId).map((line) => ({ sale, line })),
+  )
+  if (lines.length === 0) return null
+
+  return (
+    <section className="mt-8" aria-labelledby="person-sales">
+      <h2 id="person-sales" className="text-lg font-semibold">
+        Money back from sales
+      </h2>
+      <p className="mb-4 text-sm text-muted">Properties of this person that were sold, and the money they get back.</p>
+      <ul className="flex flex-col gap-3">
+        {lines.map(({ sale, line }) => {
+          const change = profitOrLoss(line.profit)
+          return (
+            <li key={sale.id}>
+              <Link to={`/sales/${sale.id}`} className="group block rounded-3xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none">
+                <Card className="@container transition-shadow group-hover:shadow-md">
+                  <Card.Content className="gap-4 @3xl:flex-row @3xl:items-center">
+                    <div className="min-w-0 @3xl:w-72 @3xl:shrink-0">
+                      <p className="truncate text-base font-semibold">{sale.property.title}</p>
+                      <p className="text-sm text-muted">
+                        Sold {formatDate(sale.sold_on)} for {formatMoney(sale.sale_price)}
+                      </p>
+                    </div>
+                    <div className="@container min-w-0 flex-1">
+                      <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2 @2xl:grid-cols-4 @sm:gap-3">
+                        <Stat label="Had paid" value={formatMoney(line.paid)} size="md" adapt="sm" />
+                        <Stat label={change.label} value={change.value} tone={change.tone} size="md" adapt="sm" />
+                        <Stat
+                          label={line.gets_back < 0 ? 'Still owes' : 'Gets back'}
+                          value={formatMoney(Math.abs(line.gets_back))}
+                          tone={line.gets_back < 0 ? 'danger' : 'default'}
+                          size="md"
+                          adapt="sm"
+                        />
+                        <Stat
+                          label="Still to give"
+                          value={formatMoney(line.left_to_give)}
+                          hint={`${formatMoney(line.given_back)} given`}
+                          tone={line.left_to_give > 0 ? 'warning' : 'success'}
+                          size="md"
+                          adapt="sm"
+                        />
+                      </div>
+                    </div>
+                    <ChevronRight className="hidden size-5 shrink-0 text-muted @3xl:block" aria-hidden="true" />
+                  </Card.Content>
+                </Card>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }

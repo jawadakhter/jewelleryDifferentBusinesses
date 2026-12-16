@@ -32,15 +32,22 @@ export function formatInWords(amount) {
   return formatNumber(amount)
 }
 
-/** "2026-03-15" -> "15 Mar 2026" (read as a local date, not UTC) */
-export function formatDate(isoDate) {
-  if (!isoDate) return ''
-  const [year, month, day] = isoDate.slice(0, 10).split('-').map(Number)
-  return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+const DAY_FORMAT = { day: 'numeric', month: 'short', year: 'numeric' }
+
+/**
+ * "2026-03-15" -> "15 Mar 2026". A plain date is shown as that day. A moment in time
+ * ("2026-03-15T21:30:00Z", as the server sends created_at) is shown as the day it was in
+ * Karachi, where the portal is used: 21:30 in London is already the next day there.
+ */
+export function formatDate(value) {
+  if (!value) return ''
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split('-').map(Number)
+    return new Date(year, month - 1, day).toLocaleDateString('en-GB', DAY_FORMAT)
+  }
+  const moment = new Date(value)
+  if (Number.isNaN(moment.getTime())) return ''
+  return moment.toLocaleDateString('en-GB', { ...DAY_FORMAT, timeZone: 'Asia/Karachi' })
 }
 
 /** Today's local date as "YYYY-MM-DD", for date inputs. */
@@ -50,13 +57,23 @@ export function todayISO() {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
+/**
+ * A profit or loss in plain words, for showing it with a label and a colour:
+ * 250000 -> { label: 'Profit', value: 'Rs 250,000', tone: 'success' }.
+ */
+export function profitOrLoss(amount, { profit = 'Profit', loss = 'Loss' } = {}) {
+  if (amount > 0) return { label: profit, value: formatMoney(amount), tone: 'success', sign: '+' }
+  if (amount < 0) return { label: loss, value: formatMoney(-amount), tone: 'danger', sign: '−' }
+  return { label: `No ${profit.toLowerCase()} or ${loss.toLowerCase()}`, value: formatMoney(0), tone: 'default', sign: '' }
+}
+
 /** Share of a total as a percentage, e.g. 20 or 33.33 */
 export function percentOf(part, total) {
   if (!total) return 0
   return Number(((part / total) * 100).toFixed(2))
 }
 
-/** Keep digits only and add dashes: "3520212345671" -> "35202-1234567-1" */
+/** Keep digits only and add dashes: "4210112345671" -> "42101-1234567-1" */
 export function formatCnic(value) {
   const digits = value.replace(/\D/g, '').slice(0, 13)
   return [digits.slice(0, 5), digits.slice(5, 12), digits.slice(12)].filter(Boolean).join('-')

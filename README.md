@@ -17,6 +17,7 @@ Live: https://businessportal.178-104-185-121.sslip.io (same server as the Saad J
 
 - Responsive login page (email + password, show/hide password, error messages).
 - Pages need a login. The login stays after a page refresh, and **Log out** deletes the token on the server.
+- **My account**: change your password (current password, new one twice; every other logged-in phone or computer is logged out), your name, and the email you log in with (a new email needs the current password).
 
 **Jointly bought properties**
 
@@ -24,8 +25,9 @@ Live: https://businessportal.178-104-185-121.sslip.io (same server as the Saad J
 - **Partners**: add the people who bought a property together, with the total amount each one has to pay (**Total to pay** on the screen; **Change amount** in a partner's **More** menu changes it). **Divide equally** splits the price between them. A warning shows when these amounts add up to less or more than the price.
 - **Payments**: record every payment a partner makes (amount, date, note). Each partner shows what they paid and what is left, plus a status: *Paid*, *Partly paid* or *Not paid*.
 - **People**: name, phone, photo, CNIC number, and photos of the CNIC front and back. Only the name is required.
-- **Dashboard**: how many plots, houses and shops there are, the money collected and still due, who still has to pay the most, and the latest payments.
-- **Reports**: a **Properties report** (each property's price, money collected and still due, and its status) and a **People report** (what each person has to pay, has paid and still owes, over all their properties). Filter by type or by who still has to pay, search, and choose **Totals only** or a line for each partner / property. **Print** gives a clean landscape page with the date and filters at the top; **Download for Excel** saves a CSV file that Excel opens directly, with plain numbers that can be added up.
+- **Sales**: record a sold property: one of ours (with or without partners), or **someone else's** that you only sold for them. Write down the buyer (name, phone, CNIC), the sale price and date, the **commission** you took (none, from the seller, from the buyer, or from both, with 1% and 2% buttons) and other costs. The form shows the result while you type. Each sale's page shows the **profit or loss**, your commission, and for each partner what they had paid, their profit or loss, what they **get back**, what was given back and what is still to give. Record the money the buyer pays (token money, then the rest) with **Add money received**, and the money handed back to each partner with **Give money**. A sold property shows **Sold** in the list and on its page, and a person's page shows their money back from sales.
+- **Dashboard**: how many plots, houses and shops there are, the money collected and still due, who still has to pay the most, the latest payments, and the sales (sold for, profit or loss, commission, money still to give back).
+- **Reports**: a **Properties report** (each property's price, money collected and still due, its status, and what it was sold for), a **People report** (what each person has to pay, has paid and still owes, over all their properties, and what they get back from sales), a **Sales report** (bought for, sold for, commission, profit or loss and money still to give, by period) and **Money in & out** (every payment from partners and buyers and every rupee given back, by date, with totals). Filter by type, period, sold or not, or by who still has to pay, search, and choose **Totals only** or a line for each partner / property. **Print** gives a clean landscape page with the date and filters at the top; **Download for Excel** saves a CSV file that Excel opens directly, with plain numbers that can be added up.
 - A sidebar with the brand, the page links, who is signed in and a **Log out** button. On screens narrower than 1024px it slides in from the **Menu** button in the top bar.
 - Works on phones: the slide-in menu, and dialogs that open as sheets from the bottom. Checked on screens from 320px phones to 1920px monitors. Nothing scrolls sideways, and amounts are never cut off: on narrow cards each amount gets its own line.
 
@@ -61,6 +63,15 @@ Amounts are whole rupees.
 - **Share**: what a partner agreed to pay for a property.
 - **Paid**: the total of that partner's payments. **Left** is share minus paid. If someone paid more than their share, they show **Extra paid** instead.
 - **Still due** on a property is its price minus everything paid. This can differ from the total of what the partners have left: some of the price may not be given to any partner yet, or someone may have paid extra. The property page shows a warning or an "Extra paid" line when that happens.
+
+When one of our properties is sold (`backend/app/Models/Sale.php` has the same rules):
+
+- The buyer pays the sale price, plus the commission from the buyer.
+- **Money for the owners** = sale price − commission from the seller's side − other costs (transfer fee, tax, another dealer).
+- **Profit or loss** = money for the owners − what the property was bought for.
+- Each partner owns the part of the property they agreed to pay for, so they get that part of the owners' money. **Gets back** = what they paid + their profit (or − their loss). A partner who did not pay all of their amount gets that much less; one who paid extra gets it back. Rupees left over by rounding go to the first partners.
+- A part of the price that no partner took on is yours (**your own part**). A property with no partners is all yours.
+- **Your earning** = the commission, plus the profit or loss of your own part. For someone else's property it is the commission minus your costs.
 
 ## Requirements
 
@@ -104,7 +115,9 @@ npm run dev                    # http://localhost:5173
 
 The demo user comes from `backend/database/seeders/DatabaseSeeder.php`. Change it before you use this anywhere real.
 
-The live site does not use this password. The deploy script made its admin login (`admin@example.com`) with a random password, kept on the server in `/root/.businessportal-admin-pass`.
+The live site does not use this password. The deploy script made its admin login (`admin@example.com`) with a random password, kept on the server in `/root/.businessportal-admin-pass`. Once it is changed on the **My account** page, that file is out of date.
+
+Sample data to try the portal with (never on a site with real data): `php artisan db:seed --class=DemoSeeder` (8 people, 3 properties in Karachi) and `php artisan db:seed --class=DemoSalesSeeder` (3 sales: a plot of 5 partners sold at a profit, a shop with no partners sold at a loss, and someone else's house).
 
 ## Photos
 
@@ -122,6 +135,8 @@ Every URL except `/api/login` needs the header `Authorization: Bearer <token>`.
 | --- | --- | --- |
 | POST | `/api/login` | Takes `email` and `password`, returns `{ token, user }`. Max 10 tries per minute. |
 | GET | `/api/user` | The logged-in user. |
+| PUT | `/api/user` | Change `name` and `email`. A new email needs `current_password`. |
+| PUT | `/api/user/password` | Change the password: `current_password`, `password`, `password_confirmation` (at least 8 characters). Logs out every other token. Max 6 tries per minute. |
 | POST | `/api/logout` | Deletes the current token. |
 | GET | `/api/dashboard` | Counts per type, money totals, partners who still have to pay, latest payments. |
 | GET | `/api/properties` | All properties, with partners and money totals. |
@@ -140,8 +155,20 @@ Every URL except `/api/login` needs the header `Authorization: Bearer <token>`.
 | GET | `/api/people/{id}` | One person, with their properties. |
 | PUT | `/api/people/{id}` | Update. To send files, use POST with `_method=PUT`. Send `remove_photo=1`, `remove_cnic_front=1` or `remove_cnic_back=1` to delete a photo. |
 | DELETE | `/api/people/{id}` | Delete a person. Refused while they are a partner in any property. |
+| GET | `/api/sales` | All sales, newest first, each with its money worked out (`summary`, `partners`, `own_part`). |
+| POST | `/api/sales` | Record a sale: `kind` (`own` with `property_id`, or `other` with `property_type`, `property_title`, `owner_name` and optional `property_location`, `property_size`, `owner_phone`, `owner_cnic`), `sold_on`, `sale_price`, `buyer_name`, optional `buyer_phone`, `buyer_cnic`, `seller_commission`, `buyer_commission`, `costs`, `notes`. A property can be sold once. |
+| GET | `/api/sales/{id}` | One sale, also with the money received from the buyer (`receipts`) and given back (`payouts`). |
+| PUT | `/api/sales/{id}` | Update a sale (same fields; the property cannot change). |
+| DELETE | `/api/sales/{id}` | Delete a sale with its money in and out. The property stays. |
+| POST | `/api/sales/{id}/receipts` | Money from the buyer: `amount`, `received_on`, optional `note`. Not more than the buyer still has to pay. |
+| DELETE | `/api/sale-receipts/{id}` | Delete money received. |
+| POST | `/api/sales/{id}/payouts` | Money given back: `property_partner_id`, `amount`, `paid_on`, optional `note`. Not more than the partner is still to get. |
+| DELETE | `/api/sale-payouts/{id}` | Delete money given back. |
+| GET | `/api/cashbook` | Every payment, money from buyers and money given back, newest first. |
 
-A CNIC can be sent with or without dashes and is saved as `12345-1234567-1`. Each CNIC can belong to only one person.
+A CNIC can be sent with or without dashes and is saved as `42101-1234567-1`. Each CNIC can belong to only one person.
+
+The app's time zone is `Asia/Karachi` (`APP_TIMEZONE` in `.env` changes it).
 
 CORS only allows the origin in `FRONTEND_URL` in `backend/.env` (default `http://localhost:5173`). Separate several origins with commas.
 

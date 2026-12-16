@@ -3,14 +3,16 @@
 namespace App\Models;
 
 use App\Enums\PropertyType;
+use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Property extends Model
 {
-    /** @use HasFactory<\Database\Factories\PropertyFactory> */
+    /** @use HasFactory<PropertyFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -40,6 +42,12 @@ class Property extends Model
     public function payments(): HasManyThrough
     {
         return $this->hasManyThrough(Payment::class, PropertyPartner::class);
+    }
+
+    /** The sale of this property, once it has been sold. */
+    public function sale(): HasOne
+    {
+        return $this->hasOne(Sale::class);
     }
 
     /**

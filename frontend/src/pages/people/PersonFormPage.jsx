@@ -122,7 +122,7 @@ function PersonForm({ person }) {
 
               <TextField name="cnic" value={cnic} onChange={(value) => setCnic(formatCnic(value))}>
                 <Label>CNIC number</Label>
-                <Input placeholder="35202-1234567-1" inputMode="numeric" autoComplete="off" />
+                <Input placeholder="42101-1234567-1" inputMode="numeric" autoComplete="off" />
                 <Description>13 digits. Dashes are added for you.</Description>
                 <FieldError />
               </TextField>

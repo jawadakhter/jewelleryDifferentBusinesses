@@ -1,4 +1,4 @@
-import { Card, ProgressBar, SearchField, Tabs } from '@heroui/react'
+import { Card, Chip, ProgressBar, SearchField, Tabs } from '@heroui/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Building2, MapPin, Plus, SearchX } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
@@ -152,7 +152,14 @@ function PropertyCard({ property }) {
           {/* The name gets the whole width, on two lines if it needs them. The type is
               written under it, next to the place. */}
           <div className="min-w-0 flex-1">
-            <CardTitle className="line-clamp-2 text-base font-semibold wrap-break-word">{property.title}</CardTitle>
+            <CardTitle className="line-clamp-2 text-base font-semibold wrap-break-word">
+              {property.title}
+              {property.sale && (
+                <Chip size="sm" variant="soft" color="success" className="ms-2 align-middle">
+                  Sold
+                </Chip>
+              )}
+            </CardTitle>
             <Card.Description className="flex min-w-0 items-center gap-1 text-sm">
               <span className="shrink-0 font-medium text-foreground">{type.label}</span>
               {property.location && (

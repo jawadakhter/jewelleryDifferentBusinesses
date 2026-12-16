@@ -31,8 +31,8 @@ class DemoSeeder extends Seeder
             [
                 'type' => PropertyType::Plot,
                 'title' => 'Plot 12, Block C',
-                'location' => 'Model Town, Lahore',
-                'size' => '10 Marla',
+                'location' => 'Gulshan-e-Iqbal, Karachi',
+                'size' => '240 sq yd',
                 'total_price' => 5_000_000,
                 'purchase_date' => now()->subMonths(5)->toDateString(),
                 'notes' => 'Possession expected next year.',
@@ -47,8 +47,8 @@ class DemoSeeder extends Seeder
             [
                 'type' => PropertyType::House,
                 'title' => 'House 45, Street 7',
-                'location' => 'Gulberg, Lahore',
-                'size' => '1 Kanal',
+                'location' => 'DHA Phase 6, Karachi',
+                'size' => '500 sq yd',
                 'total_price' => 24_000_000,
                 'purchase_date' => now()->subMonths(2)->toDateString(),
             ],
@@ -62,7 +62,7 @@ class DemoSeeder extends Seeder
             [
                 'type' => PropertyType::Shop,
                 'title' => 'Shop 3, Main Market',
-                'location' => 'Saddar, Rawalpindi',
+                'location' => 'Saddar, Karachi',
                 'size' => '250 sq ft',
                 'total_price' => 3_500_000,
                 'purchase_date' => now()->subWeeks(3)->toDateString(),

@@ -20,8 +20,8 @@ npm run lint
 ## Files
 
 - `src/lib/api.js`: fetch wrapper for JSON and file uploads. It adds the Bearer token, turns API errors into `ApiError`, and logs out when the token stops working.
-- `src/lib/queries.js`: the query client, query keys, data hooks (`useProperties`, `useProperty`, `usePeople`, `usePerson`, `useDashboard`), `usePrefetch` (starts loading a page when the pointer reaches its card), and `useApiMutation`.
-- `src/lib/format.js`: money (`Rs 1,500,000`), lakh and crore, dates, CNIC format.
+- `src/lib/queries.js`: the query client, query keys, data hooks (`useProperties`, `useProperty`, `usePeople`, `usePerson`, `useSales`, `useSale`, `useCashbook`, `useDashboard`), `usePrefetch` (starts loading a page when the pointer reaches its card), and `useApiMutation`.
+- `src/lib/format.js`: money (`Rs 1,500,000`), lakh and crore, profit or loss in words, dates (a server time is shown as the day it was in Karachi), CNIC format.
 - `src/lib/image.js`: shrinks photos in the browser before upload, as WebP where the browser can make it (the server saves every photo as WebP in any case).
 - `src/lib/constants.js`: property types and payment status labels.
 - `src/lib/toast.js`: pop-up messages (`toast.success`, `toast.danger`) that stay on screen longer than HeroUI's 4 seconds. Import `toast` from here, not from HeroUI.
@@ -34,12 +34,15 @@ npm run lint
   - `MoneyField.jsx`: amount input with commas and a "15 lakh" hint.
   - `ImagePicker.jsx`: photo picker with preview.
   - `ConfirmDialog.jsx`: confirmation dialog.
+  - `FormModal.jsx`: the dialog with a form inside, and its Cancel / Save row.
+  - `ChoiceGroup.jsx`: one choice out of a few, as a row of large rounded buttons (report filters, commission).
 - `src/pages/`
   - `index.js`: every page (and `AppLayout`) is loaded on demand (`React.lazy`), and `preloadPages()` downloads the rest when the browser is idle.
-  - `Login.jsx` and `Dashboard.jsx`.
+  - `Login.jsx`, `Dashboard.jsx` and `AccountPage.jsx` (password, name and email).
   - `properties/`: list, add/edit form, detail page, and the partner and payment dialogs.
   - `people/`: list, add/edit form with photos, detail page.
-  - `reports/`: the Properties and People reports (`ReportsPage.jsx`), and `reportData.js`, which builds their rows from the property and people lists and writes the Excel (CSV) file. A report is a table on a wide page and on paper, cards on a phone.
+  - `sales/`: list, the sale form (four numbered steps, with the result worked out while typing by `saleMath.js`, the same rules as the server), the sale page, and the money received / given back dialogs.
+  - `reports/`: `ReportsPage.jsx` (the tabs), one file per report (Properties, People, Sales, Money in & out), `ReportParts.jsx` (the frame, filters, tables and cards they share), and `reportData.js`, which builds the rows, the periods and writes the Excel (CSV) file. A report is a table on a wide page and on paper, cards on a phone. Only the open report loads its data.
 - `src/index.css`: Tailwind, the HeroUI styles the app uses, the colour theme, the sizes for older users, and the Poppins font setting. Only the HeroUI components in use are imported; when you use a new one, add its stylesheet to the list there. The status colours (paid, partly paid, not paid) are darker than HeroUI's so text in them stays readable (at least 4.5:1 contrast).
 - `vite.config.js`: puts React and the router in their own cached file, preloads the Poppins files the first screen needs, and adds a `preconnect` to the API server when it is on another address.
 

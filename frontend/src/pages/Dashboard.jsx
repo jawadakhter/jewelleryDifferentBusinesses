@@ -1,11 +1,11 @@
 import { Card, ProgressBar } from '@heroui/react'
 import { motion } from 'framer-motion'
-import { ChevronRight, Plus, ReceiptText, Users, Wallet } from 'lucide-react'
+import { ChevronRight, HandCoins, Plus, ReceiptText, Users, Wallet } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import { CardTitle, EmptyState, ErrorState, LinkButton, LoadingState, PageHeader, PersonAvatar, Stat, StatusChip } from '../components/ui'
 import { PROPERTY_TYPES } from '../lib/constants'
-import { formatDate, formatInWords, formatMoney, percentOf } from '../lib/format'
+import { formatDate, formatInWords, formatMoney, percentOf, profitOrLoss } from '../lib/format'
 import { useDashboard } from '../lib/queries'
 
 const list = { show: { transition: { staggerChildren: 0.05 } } }
@@ -132,6 +132,10 @@ export default function Dashboard() {
         </Card>
       </motion.div>
 
+      <motion.div variants={item} initial="hidden" animate="show" className="mt-4">
+        <SalesCard sales={data.sales} />
+      </motion.div>
+
       <div className="mt-4 grid grid-cols-1 gap-4 page-lg:grid-cols-2">
         <motion.div variants={item} initial="hidden" animate="show">
           <Card className="h-full">
@@ -200,5 +204,52 @@ export default function Dashboard() {
         </motion.div>
       </div>
     </>
+  )
+}
+
+/** Properties sold so far: the money, the profit or loss, the commission, what is still open. */
+function SalesCard({ sales }) {
+  const profit = profitOrLoss(sales.profit)
+
+  return (
+    <Card>
+      <Card.Header className="flex-row flex-wrap items-start justify-between gap-3">
+        <div>
+          <CardTitle className="text-base font-semibold">Sales</CardTitle>
+          <Card.Description>
+            {sales.count === 0 ? 'No property sold yet.' : `${sales.count} ${sales.count === 1 ? 'property' : 'properties'} sold.`}
+          </Card.Description>
+        </div>
+        <LinkButton to={sales.count === 0 ? '/sales/new' : '/sales'} variant="secondary" size="sm">
+          <HandCoins className="size-4" aria-hidden="true" />
+          {sales.count === 0 ? 'Record a sale' : 'Open sales'}
+        </LinkButton>
+      </Card.Header>
+      {sales.count > 0 && (
+        <Card.Content className="gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Stat size="xl" label="Sold for" value={formatMoney(sales.sold_total)} hint={formatInWords(sales.sold_total)} />
+            <Stat size="xl" label={profit.label} value={profit.value} hint="On our own properties" tone={profit.tone} />
+            <Stat size="xl" label="Your commission" value={formatMoney(sales.commission)} hint={formatInWords(sales.commission)} tone="accent" />
+          </div>
+          {(sales.left_to_give > 0 || sales.to_receive > 0) && (
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              {sales.to_receive > 0 && (
+                <span>
+                  <strong className="text-warning tabular-nums">{formatMoney(sales.to_receive)}</strong>{' '}
+                  <span className="text-muted">still to come from buyers</span>
+                </span>
+              )}
+              {sales.left_to_give > 0 && (
+                <span>
+                  <strong className="text-warning tabular-nums">{formatMoney(sales.left_to_give)}</strong>{' '}
+                  <span className="text-muted">still to give back to partners</span>
+                </span>
+              )}
+            </div>
+          )}
+        </Card.Content>
+      )}
+    </Card>
   )
 }

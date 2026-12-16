@@ -56,7 +56,10 @@ export function AuthProvider({ children }) {
     queryClient.clear()
   }, [queryClient])
 
-  const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout])
+  // After the name or email is changed on the My account page.
+  const updateUser = useCallback((changed) => setUser(changed), [])
+
+  const value = useMemo(() => ({ user, loading, login, logout, updateUser }), [user, loading, login, logout, updateUser])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

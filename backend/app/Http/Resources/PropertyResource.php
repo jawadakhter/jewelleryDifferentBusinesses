@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Property;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\Property
+ * @mixin Property
  */
 class PropertyResource extends JsonResource
 {
@@ -28,6 +29,13 @@ class PropertyResource extends JsonResource
             // Totals need the partners, so they are only sent when partners were loaded.
             'totals' => $this->when($this->relationLoaded('partners'), fn () => $this->resource->totals()),
             'partners' => PropertyPartnerResource::collection($this->whenLoaded('partners')),
+            // null while the property is not sold.
+            'sale' => $this->whenLoaded('sale', fn () => [
+                'id' => $this->sale->id,
+                'sold_on' => $this->sale->sold_on->toDateString(),
+                'sale_price' => $this->sale->sale_price,
+                'buyer_name' => $this->sale->buyer_name,
+            ]),
             'created_at' => $this->created_at?->toISOString(),
         ];
     }

@@ -111,13 +111,13 @@ function PropertyForm({ property }) {
 
               <TextField name="location" value={location} onChange={setLocation}>
                 <Label>Location</Label>
-                <Input placeholder="e.g. Model Town, Lahore" />
+                <Input placeholder="e.g. Gulshan-e-Iqbal, Karachi" />
                 <FieldError />
               </TextField>
 
               <TextField name="size" value={size} onChange={setSize}>
                 <Label>Size</Label>
-                <Input placeholder="e.g. 10 Marla" />
+                <Input placeholder="e.g. 120 sq yd" />
                 <FieldError />
               </TextField>
 
